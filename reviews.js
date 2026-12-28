@@ -6,7 +6,7 @@
  async function load(){
   try{const response=await fetch('/api/reviews'+(admin?'?admin=1':''),{cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Could not load reviews.');list.replaceChildren();
    if(!data.reviews.length)list.append(node('p',admin?'No reviews have been submitted yet.':'No published reviews yet. Be the first to share your experience.'));
-   for(const review of data.reviews){const card=node('article','','review-card');card.append(node('h3',review.name),node('div','★'.repeat(review.rating)+' · '+review.service+(admin?' · '+review.status:''),'review-meta'),node('p',review.body),node('small',new Date(review.created_at).toLocaleDateString('en-GB')));
+   for(const review of data.reviews){const card=node('article','','review-card');card.append(node('h3',review.name),node('div','★'.repeat(review.rating)+' · '+(['4 Wheel Wonders','Pocket Rockets'].includes(review.service)?'Wheel Wonders':review.service)+(admin?' · '+review.status:''),'review-meta'),node('p',review.body),node('small',new Date(review.created_at).toLocaleDateString('en-GB')));
     if(review.photo_count>0){
       const photos=node('div','','review-photos');
       for(let i=0;i<review.photo_count;i++){
@@ -67,3 +67,4 @@
  if(!admin)fetch('/api/reviews?admin=1',{cache:'no-store'}).then(r=>{if(r.ok)document.querySelector('#manage-reviews').hidden=false;}).catch(()=>{});
  load();
 })();
+

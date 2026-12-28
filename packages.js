@@ -32,7 +32,7 @@
 
   function url(pack, options = {}) {
     const query = new URLSearchParams({ package:pack.id });
-    const vehicle = pack.clean === 'bike' ? 'motorbike' : section.dataset.vehicle;
+    const vehicle = pack.clean === 'bike' ? 'motorbike' : document.querySelector('#shoot-vehicle')?.value || section.dataset.vehicle;
     if (vehicle) query.set('vehicle',vehicle);
     for (const [key,value] of Object.entries(options)) {
       if (value && value !== 'small') query.set(key,value === true ? '1' : String(value));
@@ -106,6 +106,14 @@
       .map(card));
   }
 
+  document.querySelector('#shoot-vehicle')?.addEventListener('change', () => {
+    for (const link of section.querySelectorAll('a[href^="book.html?"]')) {
+      const booking = new URL(link.href);
+      booking.searchParams.set('vehicle',document.querySelector('#shoot-vehicle').value);
+      link.href = booking.pathname + booking.search;
+    }
+  });
+
   form.addEventListener('input',showPrice);
   form.addEventListener('submit',event => {
     event.preventDefault();
@@ -128,3 +136,4 @@
     recommendation.replaceChildren(node('p',pack.name + ' · ' + Q.money(pack.price) + '. ' + pack.scope),button);
   });
 })();
+

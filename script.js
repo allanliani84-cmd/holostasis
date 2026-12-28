@@ -1,3 +1,9 @@
+// History restores can retain the exit animation and disabled pointer events.
+window.addEventListener("pageshow", event => {
+  document.body.classList.remove("page-leaving");
+  if (event.persisted) document.documentElement.classList.remove("brand-opening", "brand-preparing");
+});
+
 const menuButton = document.querySelector(".menu-toggle");
 const nav = document.querySelector(".site-nav");
 const header = document.querySelector(".site-header");
@@ -228,4 +234,5 @@ tiltItems.forEach((item) => {
     item.style.transform = "";
   });
 });
+
 

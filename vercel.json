@@ -29,6 +29,26 @@
       "source": "/booking-calendar-admin.html",
       "destination": "https://holostasis-automotive-draft.a1n2rf.chatgpt.site/booking-calendar-admin.html",
       "permanent": false
+    },
+    {
+      "source": "/4-wheel-wonders.html",
+      "destination": "/wheel-wonders.html",
+      "permanent": true
+    },
+    {
+      "source": "/4-wheel-wonders",
+      "destination": "/wheel-wonders.html",
+      "permanent": true
+    },
+    {
+      "source": "/pocket-rockets.html",
+      "destination": "/wheel-wonders.html",
+      "permanent": true
+    },
+    {
+      "source": "/pocket-rockets",
+      "destination": "/wheel-wonders.html",
+      "permanent": true
     }
   ]
 }
