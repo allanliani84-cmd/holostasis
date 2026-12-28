@@ -10,7 +10,7 @@
     <title>Wheel Wonders | Holostasis</title>
     <link rel="preload" href="assets/bg-blurred.webp" as="image" />
     <link rel="stylesheet" href="styles.css?v=wheel1" /><link rel="stylesheet" href="automotive.css?v=phone3" />
-  <link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=phone3"><script src="brand-intro.js?v=phone3"></script><link rel="preload" as="image" href="assets/brand-opening-mobile.webp?v=phone3" media="(max-width: 760px), (pointer: coarse)"><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="package-booking.css?v=1"><link rel="stylesheet" href="site-controls.css?v=1"><link rel="stylesheet" href="photo-viewer.css?v=1"></head>
+  <link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=phone3"><script src="brand-intro.js?v=phone3"></script><link rel="preload" as="image" href="assets/brand-opening-mobile.webp?v=phone3" media="(max-width: 760px), (pointer: coarse)"><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="package-booking.css?v=1"><link rel="stylesheet" href="site-controls.css?v=1"><link rel="stylesheet" href="photo-viewer.css?v=2"></head>
   <body><div class="brand-intro" aria-hidden="true"><div class="brand-intro-scene"><picture class="brand-phone-playback"><source media="(max-width: 760px), (pointer: coarse)" srcset="assets/brand-opening-mobile.webp?v=phone3"><img src="assets/finished-logo.webp" alt="" width="480" height="430" fetchpriority="high" decoding="async"></picture><svg class="brand-flower" viewBox="0 0 448 693" aria-hidden="true"><defs><linearGradient id="morph-water" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4ecff"/><stop offset=".45" stop-color="#8daac9"/><stop offset="1" stop-color="#c56c82"/></linearGradient><filter id="logo-morph" x="-60%" y="-40%" width="220%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".012 .022" numOctaves="2" seed="5" result="flow"><animate attributeName="baseFrequency" values=".025 .016;.012 .025;.008 .012" dur="1.65s" fill="freeze"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="flow" scale="170" result="warped"><animate attributeName="scale" values="170;130;65;15;0" keyTimes="0;.28;.58;.85;1" dur="1.65s" fill="freeze"/></feDisplacementMap><feGaussianBlur in="warped" stdDeviation="15"><animate attributeName="stdDeviation" values="15;12;5;0" keyTimes="0;.3;.65;1" dur="1.65s" fill="freeze"/></feGaussianBlur></filter></defs><g class="brand-morph-mark" filter="url(#logo-morph)"><image href="assets/finished-logo.webp" width="448" height="693"/></g></svg><svg class="brand-current" viewBox="0 0 480 320"><path d="M30 235C90 305 190 260 205 180S270 50 300 95 250 220 350 230 465 180 450 130"/></svg></div></div>
     <div class="page-noise" aria-hidden="true"></div>
 
@@ -45,9 +45,7 @@
           </p>
           <div class="bio-actions"><a class="button primary" href="#finder">View Packages</a></div>
         </div>
-        <div class="project-detail-media">
-          <img src="assets/project-4-wheel-wonders.webp" alt="Lamborghini detail with wheel and interior styling" / loading="lazy" decoding="async">
-        </div>
+        <div class="project-detail-media"><a class="gallery-photo" href="assets/project-4-wheel-wonders.webp" data-gallery-photo aria-label="View photo · Lamborghini detail with wheel and interior styling"><img src="assets/project-4-wheel-wonders.webp" alt="Lamborghini detail with wheel and interior styling" / loading="lazy" decoding="async"></a></div>
       </section>
 
       <section id="finder" class="auto-section auto-catalogue package-section glass" data-package-type="media">
@@ -83,14 +81,14 @@
         <p id="package-recommendation" role="status"></p>
       </details>
 </section>
-      <section class="gallery-section wheel-gallery-section is-visible">
+      <section class="gallery-section service-gallery-section is-visible">
         <div class="gallery-heading">
           <p class="eyebrow">Gallery</p>
           <h2>Cars, bikes and the details</h2>
           <p>A selection of vehicle details, full shots and rider portraits. Select any photo to view it in full.</p>
         </div>
 
-        <div class="wheel-gallery">
+        <div class="service-photo-gallery">
           <article class="gallery-item"><a class="gallery-photo" href="assets/car9.webp" data-gallery-photo aria-label="View photo · Wheel Wonders car photograph 9"><img src="assets/car9.webp" alt="Wheel Wonders car photograph 9" loading="lazy" decoding="async"></a></article>
           <article class="gallery-item portrait"><a class="gallery-photo" href="assets/bike-3.webp" data-gallery-photo aria-label="View photo · Helmeted rider in tall grass overlooking the countryside"><img src="assets/bike-3.webp" alt="Helmeted rider in tall grass overlooking the countryside" loading="lazy" decoding="async"></a></article>
           <article class="gallery-item"><a class="gallery-photo" href="assets/car5.webp" data-gallery-photo aria-label="View photo · Wheel Wonders car photograph 5"><img src="assets/car5.webp" alt="Wheel Wonders car photograph 5" loading="lazy" decoding="async"></a></article>
@@ -115,8 +113,9 @@
       <span>Holostasis.co.uk</span>
       <span>Wheel Wonders</span>
     </footer>
-
-    <dialog id="photo-viewer" class="photo-viewer" aria-label="Photo viewer">
+    
+    <script src="script.js?v=backfix1"></script><script src="quote-model.js?v=bike1"></script><script src="packages.js?v=vehicle2"></script>
+      <dialog id="photo-viewer" class="photo-viewer" aria-label="Photo viewer">
       <div class="photo-viewer-toolbar">
         <p id="photo-viewer-count" aria-live="polite"></p>
         <button type="button" id="photo-viewer-close" autofocus>Close</button>
@@ -125,12 +124,15 @@
         <img id="photo-viewer-image" alt="">
       </div>
       <div class="photo-viewer-controls">
-        <button type="button" id="photo-viewer-previous">Previous photo</button>
-        <button type="button" id="photo-viewer-next">Next photo</button>
+        <button type="button" id="photo-viewer-previous" aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="photo-viewer-next" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
     </dialog>
-    <script src="photo-viewer.js?v=1"></script>
-    <script src="script.js?v=backfix1"></script><script src="quote-model.js?v=bike1"></script><script src="packages.js?v=vehicle2"></script>
+    <script src="photo-viewer.js?v=2"></script>
   </body>
 </html>
 
