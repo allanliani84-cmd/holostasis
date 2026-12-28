@@ -1,0 +1,89 @@
+.wheel-gallery-section {
+  width: min(1560px,calc(100vw - 40px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.wheel-gallery {
+  grid-auto-rows: clamp(190px,24vw,340px);
+  gap: 14px;
+}
+.wheel-gallery .gallery-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.wheel-gallery .gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+.wheel-gallery .gallery-photo:focus-visible {
+  outline: 3px solid var(--steel);
+  outline-offset: -4px;
+}
+html.photo-viewer-open { overflow: hidden; }
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  border: 0;
+  background: #080b0ef5;
+  color: #f3f5ef;
+}
+.photo-viewer[open] { display: flex; flex-direction: column; gap: 12px; }
+.photo-viewer::backdrop { background: #080b0e; }
+.photo-viewer-toolbar,.photo-viewer-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.photo-viewer-toolbar p { margin: 0; font-size: 1rem; }
+.photo-viewer button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #ffffff50;
+  border-radius: 8px;
+  background: #19232e;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.photo-viewer button:focus-visible { outline: 2px solid #c4d8f3; outline-offset: 3px; }
+.photo-viewer-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.photo-viewer-stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  touch-action: pinch-zoom;
+}
+@media (max-width: 760px) {
+  .wheel-gallery-section { width: calc(100vw - 24px); }
+  .wheel-gallery {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-auto-rows: auto;
+    gap: 8px;
+  }
+  .wheel-gallery .gallery-item { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 5; }
+  .wheel-gallery .gallery-item img { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
