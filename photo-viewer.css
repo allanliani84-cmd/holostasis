@@ -101,6 +101,16 @@ html.photo-viewer-open { overflow: hidden; }
 }
 .photo-viewer-stage img[hidden] { display: none; }
 @media (min-width: 761px) {
+  .service-photo-gallery .gallery-item { width: fit-content; max-width: 100%; margin-inline: auto; }
+  .service-photo-gallery .gallery-photo,
+  .project-detail-media .gallery-photo { width: fit-content; max-width: 100%; margin-inline: auto; }
+  .service-photo-gallery .gallery-item img,
+  .project-detail-media .gallery-photo img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(74vh,800px);
+  }
   .photo-viewer { padding-inline: 80px; }
   .photo-viewer-controls {
     position: absolute;
