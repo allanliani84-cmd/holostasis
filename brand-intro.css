@@ -9,7 +9,7 @@
 .brand-preparing .brand-intro,
 .brand-opening .brand-intro { display: grid; place-items: center; }
 .brand-intro[hidden] { display: none; }
-.brand-opening .brand-intro { animation: water-opening-veil 5.35s linear both; }
+.brand-opening .brand-intro { animation: water-opening-veil 6.4s linear both; }
 .water-opening-art {
   position: absolute;
   inset: 0;
