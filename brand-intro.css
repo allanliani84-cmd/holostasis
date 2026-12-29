@@ -1,6 +1,16 @@
 html.brand-preparing:not(:has(.brand-intro)) {background:black}
 html.brand-preparing{scrollbar-gutter:stable}
-html.brand-preparing body::before{scale:var(--rain-scale,1);opacity:var(--rain-opacity,1)}
+html.brand-preparing body::before{scale:1.035;opacity:.001;will-change:scale,opacity}
+html.brand-preparing:is(.rose-reveal,.rose-skip) body::before{
+  scale:1;opacity:1;
+  transition:scale .79s .1s cubic-bezier(.2,.64,.24,1),opacity .62s .1s ease;
+}
+html.brand-preparing:not(.rose-ready):not(.rose-skip) body > :is(header,main,footer){
+  animation:none;visibility:hidden;
+}
+html[data-rose-home].brand-preparing body > :is(header,main,footer),html.rose-complete body:not(.page-leaving) > :is(header,main,footer){animation:none}
+.rose-veil{position:absolute;inset:0;background:#000}
+html.brand-preparing .brand-intro:has(.rose-veil){background:transparent}
 .brand-intro{display:none}
 html.brand-preparing,html.brand-preparing body{
   overflow:hidden;
@@ -23,7 +33,7 @@ html.brand-preparing .brand-intro{
   -webkit-tap-highlight-color:transparent;
 }
 .brand-intro canvas{
-  display:block;
+  position:relative;display:block;will-change:opacity;
   height:100%;
   max-width:none;
   max-height:none;
@@ -33,3 +43,10 @@ html[data-rose-only] .brand-intro{cursor:default}
 @media(prefers-reduced-motion:reduce){
   html[data-rose-home] .brand-intro{display:none!important}
 }
+
+html.brand-preparing .hero-bio,html.brand-preparing .site-header :is(.brand,.site-nav,.menu-toggle){
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+html.brand-preparing .brand-intro .rose-veil{pointer-events:none;will-change:opacity}
+html.brand-preparing .brand-intro{pointer-events:auto}
