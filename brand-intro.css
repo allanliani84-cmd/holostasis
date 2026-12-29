@@ -1,47 +1,36 @@
 .brand-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: none;
-  overflow: hidden;
-  background: #000000;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:none;
+  overflow:hidden;
+  background:#000;
+  place-items:center;
 }
-.brand-preparing .brand-intro,
-.brand-opening .brand-intro { display: grid; place-items: center; }
-.brand-intro[hidden] { display: none; }
-.brand-opening .brand-intro { animation: water-opening-veil 8.8s linear both; }
-.water-opening-art {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.water-opening-art canvas {
-  position:absolute;
+.brand-preparing .brand-intro:not([hidden]),
+.brand-opening .brand-intro:not([hidden]) {display:grid}
+.brand-intro canvas {
   display:block;
-  max-width:96vw;
-  max-height:88vh;
+  width:min(100vw,75.2941vh);
+  width:min(100vw,75.2941dvh);
+  height:auto;
+  aspect-ratio:512/680;
+  pointer-events:none;
 }
-.rose-water { pointer-events:none; }
-.water-opening-skip {
-  position: absolute;
-  right: max(20px,env(safe-area-inset-right));
-  bottom: max(20px,env(safe-area-inset-bottom));
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid #b9cce54d;
-  border-radius: 999px;
-  background: #0c1218;
-  color: #d3e0ef;
-  font: 14px var(--sans,system-ui,sans-serif);
-  cursor: pointer;
+.brand-intro button {
+  position:absolute;
+  right:max(14px,env(safe-area-inset-right));
+  bottom:max(12px,env(safe-area-inset-bottom));
+  min-height:44px;
+  padding:10px 16px;
+  border:1px solid #ffffff38;
+  border-radius:999px;
+  background:#000;
+  color:#ccc;
+  font:14px var(--sans,system-ui,sans-serif);
+  cursor:pointer;
 }
-.water-opening-skip:focus-visible { outline: 2px solid #b9cce5; outline-offset: 4px; }
-@keyframes water-opening-veil {
-  0%,88% { opacity: 1; }
-  100% { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-intro { display: none !important; }
+.brand-intro button:focus-visible {outline:2px solid white;outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  html:not([data-rose-only]) .brand-intro {display:none!important}
 }
