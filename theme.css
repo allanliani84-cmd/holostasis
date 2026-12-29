@@ -1,0 +1,171 @@
+/* Dark is the no-preference state. The playhead overrides --day only in motion. */
+:root {
+  --day:0%;
+  --bg:color-mix(in srgb,#f6f5f2 var(--day),#000);
+  --text:color-mix(in srgb,#161616 var(--day),#f3f5ef);
+  --muted:color-mix(in srgb,#505456 var(--day),#c2cac6);
+  --steel:color-mix(in srgb,#385674 var(--day),#b9cce5);
+  --green:var(--steel);
+  --green-soft:color-mix(in srgb,var(--steel) 12%,transparent);
+  --line:color-mix(in srgb,var(--text) 16%,transparent);
+  --panel:color-mix(in srgb,#fffdfaeb var(--day),#090c0bd6);
+  --panel-strong:color-mix(in srgb,#fffefa var(--day),#0b0e0d);
+  --shade:color-mix(in srgb,#4e39201f var(--day),#0007);
+  --shadow:0 19px 56px var(--shade);
+  --edge:inset 0 1px 0 #ffffff32,0 7px 20px var(--shade);
+  --field:color-mix(in srgb,#ffffffdf var(--day),#03050599);
+  --ambient:1;
+}
+:root[data-theme=light] { --day:100%; --ambient:0; color-scheme:light }
+body::before,html.brand-preparing:is(.rose-reveal,.rose-skip) body::before { opacity:calc(.32 * var(--ambient)); pointer-events:none }
+body::after { opacity:calc(.44 * var(--ambient)) }
+.studio,.studio * { pointer-events:none }
+.studio {
+  position:fixed; inset:-24px; z-index:-1; overflow:hidden;
+  transition:translate 730ms cubic-bezier(.2,.58,.3,1);
+  background:
+    radial-gradient(ellipse 56% 59% at 41% -9%,color-mix(in srgb,#fff var(--day),#f5f2ed32),transparent 89%),
+    radial-gradient(ellipse 26% 72% at 107% 38%,#d4a69315,transparent),
+    linear-gradient(118deg,transparent 19%,#e8d3b808 37%,transparent 49%);
+}
+.studio .softbox,.studio .sweep,.studio svg { position:absolute; inset:0; width:100%; height:100% }
+.softbox {
+  opacity:calc(1 - var(--ambient));
+  background:radial-gradient(ellipse at 55% 0%,white,transparent 57%),
+    linear-gradient(125deg,#dfd7cb83,transparent 32% 65%,#d4c7b960);
+}
+.studio svg { opacity:calc(.64 - .39 * var(--ambient)) }
+.sweep { background:linear-gradient(118deg,transparent 31%,#d4a69315 45%,#e8d3b831 49%,#fff6df18 51%,transparent 65%) }
+body:has(.account-shell) .studio :is(svg,.sweep) { max-height:65%; mask-image:linear-gradient(black,transparent) }
+body:not(.account-page)>.site-header + .account-shell { padding-top:52px }
+.hero-bg { background:radial-gradient(ellipse 44% 310px at 50% 200px,#f5f2ed11,transparent) }
+.site-footer { background:radial-gradient(ellipse 60% 100% at 45% 110%,#e8d3b818,transparent); color:var(--muted) }
+h1,h2,h3,.brand,.home-brand:hover,.home-brand:focus-visible,.button.ghost,.custom-select-option.is-selected { color:var(--text) }
+.glass,.featured,.project-more,.service-list article,.hero-bio,.bio-card,.appointment,.package-card {
+  background:radial-gradient(ellipse 68% 165px at 35% 0%,#f5f2ed10,transparent),var(--panel);
+  border-color:var(--line);
+  box-shadow:inset 0 1px #fff3,var(--shadow);
+}
+.package-card,.appointment { box-shadow:var(--edge) }
+.gallery-item,.project-detail-media,.strip-card,.carousel-slide,.project-card { box-shadow:var(--shadow); border-color:var(--line) }
+.section-heading,.button { border-color:var(--line) }
+.site-header .brand,.site-header .site-nav a,.menu-toggle,.button.ghost,.photo-viewer button {
+  border-color:var(--line);
+  background:linear-gradient(135deg,#fff1,transparent 50%),color-mix(in srgb,var(--panel-strong) 72%,transparent);
+  box-shadow:var(--edge);
+}
+.site-header .site-nav a:is(:hover,:focus-visible,[aria-current=page]) { color:var(--text); background:var(--panel-strong) }
+.button.primary,.booking-day[aria-pressed=true] { color:var(--bg); background:var(--steel) }
+.account-link { background:color-mix(in srgb,#cce0f5 var(--day),#c4d8f3); border-color:#53708b42 }
+.contact-form :is(input,textarea,select),.contact-form .custom-select-toggle,.account-shell input:not([type=checkbox],[type=radio]) {
+  color:var(--text); background:var(--field); border-color:var(--line);
+}
+.contact-form :is(input,select,textarea,.custom-select-toggle):focus,.custom-select.is-open .custom-select-toggle {
+  background:var(--panel-strong); border-color:var(--steel); box-shadow:0 0 0 3px var(--green-soft)
+}
+.contact-form ::placeholder,.custom-select-toggle.is-placeholder { color:var(--muted); opacity:1 }
+.custom-select-menu,select option,.photo-viewer,.photo-viewer::backdrop { background:var(--panel-strong); color:var(--text) }
+.custom-select-option.is-selected { background:var(--green-soft) }
+@media(min-width:761px) {
+  .project-card { --muted:#e0e4e1; --green:#b9cce5 }
+}
+@media(max-width:760px) {
+  #projects .project-card,.service-shortcuts .project-card { background:var(--panel-strong); color:var(--text); box-shadow:var(--edge) }
+  :is(#projects,.service-shortcuts) .project-card span { color:var(--muted) }
+  .glass { box-shadow:inset 0 1px #fff2,0 10px 25px var(--shade) }
+}
+@media(max-width:620px) { .site-header .site-nav { background:var(--panel-strong); border-color:var(--line) } }
+@media(hover:hover) and (pointer:fine) {
+  :is(.package-card,.auto-card,.gallery-item,.account-link,.button,.site-header .brand,.site-header .site-nav a):hover {
+    border-color:color-mix(in srgb,var(--steel) 48%,transparent);
+    box-shadow:inset 0 1px #fff5,0 0 0 1px var(--green-soft),0 12px 30px var(--shade);
+  }
+}
+/* At rest the lens overhangs either end by 5% of the rail length. */
+.eclipse {
+  --size:90px; --tilt:0px;
+  width:var(--size); height:calc(var(--size)*.66); min-height:44px;
+  position:relative; flex:none; padding:0; margin:0 10px; border:0; background:none;
+  color:var(--text); cursor:pointer; touch-action:manipulation;
+  border-radius:999px; -webkit-tap-highlight-color:transparent;
+}
+.eclipse:disabled { visibility:hidden }
+.eclipse:focus-visible { outline:2px solid var(--steel); outline-offset:3px }
+.eclipse * { pointer-events:none }
+.rail,.lens,.pane,.refraction { position:absolute; border-radius:999px }
+.rail {
+  inset:22% 0; display:flex; align-items:center; justify-content:space-between;
+  font:500 13px/1 var(--sans); letter-spacing:.01em;
+  background:linear-gradient(167deg,#fff1,transparent 50%),color-mix(in srgb,#8d88902e var(--day),#14141899);
+  backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+  box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 3px #ffffff36,inset 0 -2px 6px #0001,0 5px 14px var(--shade),0 0 calc(28px * var(--fire)) #e8d3b83b;
+}
+.rail span { width:50%; text-align:center; opacity:var(--moon) }
+.rail span+span { opacity:var(--sun) }
+.lens {
+  inset:0 auto 0 -5%; width:55%;
+  transform:translateX(var(--slide)) scaleX(var(--bend));
+}
+.pane {
+  inset:0; display:grid; place-items:center; overflow:hidden; isolation:isolate;
+  border-radius:48% / 40%;
+  -webkit-backdrop-filter:blur(3px) saturate(1.18); backdrop-filter:blur(3px) saturate(1.18);
+  background:radial-gradient(ellipse 57% 18% at calc(50% + var(--tilt)) 6%,#ffffff30,transparent),
+    linear-gradient(110deg,#ffffff18,transparent 40%,#ffffff08 68%,#0001),
+    linear-gradient(90deg,#ffffff16,transparent 10% 90%,#fff1),
+    rgb(255 252 246 / calc(.30 * var(--clear)));
+  box-shadow:inset 0 0 0 1px rgb(255 250 244 / calc(.27 + .5 * var(--clear))),
+    inset 1px 2px 4px #ffffff22,inset 0 -1px 1px rgb(255 222 177 / calc(.25 + .72 * var(--fire))),
+    0 9px 14px #0003,0 3px 5px #0002;
+  transition:scale .16s ease,filter .2s;
+}
+.refraction {
+  width:206%; height:58%; top:21%; left:13%;
+  transform:translateX(calc(var(--slide) * -.64)) translateX(var(--tilt));
+  background:linear-gradient(170deg,#ffffff0b,#11111b20),rgb(20 19 24 / calc(.46 - .19 * var(--clear)));
+  box-shadow:inset 0 0 0 1px #ffffff36,inset 0 1px 4px #fff2,0 0 4px #fff2;
+  transition:translate .2s;
+}
+.pane::before,.pane::after {
+  content:""; position:absolute; inset:1% 12% auto; height:21%;
+  border-radius:50% 50% 24% 24% / 92% 92% 34% 34%;
+  box-shadow:inset 0 -1px 1px #ffffff30; translate:var(--tilt);
+  background:linear-gradient(#ffffff03,#ffffff0d);
+}
+.pane::after { top:auto; bottom:1%; transform:scaleY(-1); background:#0001 }
+.pane svg { width:72%; position:relative; overflow:visible; filter:drop-shadow(0 0 2px #ffffff9f) }
+#totality { filter:drop-shadow(0 0 2px #ffcf91) drop-shadow(0 0 5px #ffbc7670) }
+#diamond { filter:drop-shadow(0 0 1px #fff6d9) }
+.account-actions .eclipse { margin-left:auto }
+@media(max-width:760px) {
+  .eclipse { --size:70px; margin:0 6px }
+  .rail { font-size:11px }
+}
+@media(max-width:365px) {
+  .site-header .brand:not(.home-brand) span:last-child { display:none }
+  .site-header .brand:not(.home-brand) { padding-inline:7px }
+  .header-actions { gap:5px }
+  .header-actions .account-link { padding-inline:8px }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .eclipse:hover .pane { scale:1.018; filter:brightness(1.1) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .eclipse:active .pane { scale:.965; box-shadow:inset 0 1px 2px #fff6,0 3px 6px #0003 }
+  .eclipse:active .refraction { translate:0 1px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .studio,.eclipse * { transition:none }
+}
+
+/* Keep the lighting behind the rose and let the original veil drive the reveal. */
+html.brand-preparing:not(.rose-reveal,.rose-skip) .studio { visibility:hidden }
+html.brand-preparing:not(.rose-reveal,.rose-skip) body { background:#000 }
+html.brand-preparing .eclipse :is(.rail,.pane) { backdrop-filter:none; -webkit-backdrop-filter:none }
+.site-header .site-nav a { transition-property:transform,border-color }
+.account-actions:has(> .eclipse) { row-gap:.55rem }
+@media(max-width:500px) {
+  .account-actions:has(> .eclipse) { display:grid; grid-template-columns:1fr auto }
+  .account-actions > .eclipse { grid-area:1/2/3/3 }
+  .account-actions:has(> .eclipse) a { justify-self:start }
+}

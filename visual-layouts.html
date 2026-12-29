@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+  <script>try{if(localStorage.getItem('holostasis.theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
@@ -11,6 +12,8 @@
     <link rel="preload" href="assets/bg-blurred.webp" as="image" />
     <link rel="stylesheet" href="styles.css?v=wheel1" />
   <link rel="stylesheet" href="automotive.css?v=phone3"><link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=rain2"><script src="brand-intro.js?v=rain2"></script><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="site-controls.css?v=1"><link rel="stylesheet" href="photo-viewer.css?v=3">  
+  <link rel="stylesheet" href="theme.css?v=1">
+  <script defer src="theme.js?v=1"></script>
 </head>
   <body><div class="brand-intro" aria-hidden="true"></div>
     <div class="page-noise" aria-hidden="true"></div>
@@ -22,6 +25,7 @@
       </a>
 
       <div class="header-actions">
+        <button type="button" class="eclipse" role="switch" aria-label="Dark mode" aria-checked="true" disabled></button>
         <a href="account.html" class="account-link" data-account-nav>Log in</a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-navigation">
           <span></span>
