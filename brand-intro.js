@@ -388,7 +388,13 @@ if(!standalone&&!home)return;
 const motion=matchMedia('(prefers-reduced-motion:reduce)');
 const key='holostasis:intro:water';
 if(motion.matches&&!standalone)return;
-try{if(!standalone&&sessionStorage.getItem(key))return}catch{}
+// A refresh explicitly requests a replay, even after skipping the intro.
+const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+const reload=navType ? navType==='reload' : performance.navigation?.type===1;
+if(!standalone&&!reload){
+  if(navType==='back_forward')return;
+  try{if(sessionStorage.getItem(key))return}catch{}
+}
 const canvas=document.createElement('canvas');
 let gl;
 try{gl=canvas.getContext('webgl2',{antialias:false,alpha:true,depth:true,premultipliedAlpha:true})}catch{}
