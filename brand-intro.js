@@ -60,18 +60,11 @@ function model(){
      data.set(pos,p+9*j); data.set(tangent,p+9*j+3);data.set(normal,p+9*j+6);
    }
    let a=random(),b=random(),c=random(),d=random(),e=random();
-   let attach=id===-1?.28+1.36*v+.2*a:id>=0?3.63+3.62*a+.16*v:
-     id>=-4?1.95+1.16*v+.25*a+.08*(-2-id):2.42+.56*v+.21*a;
-   // Reserve the dense inner layers for the final spiral of arrivals.
-   // Keep each character in continuous flight until it binds to its petal.
-   if(id>=0){
-     const early=.061+.046*v**6+.058*abs(u)**3+.042*smooth((v-.87)*10);
-     if(e>early){
-       const f=clamp((e-early)/(1-early));
-       attach=6.60+1.18*(.5-Math.sin(Math.asin(1-2*f)/3))+.2*(a-.5);
-     }
-   }
-   const release=random()<(id>=0?.021+.18*v**5:.007)?10+4.97*random():99;
+   const early=e<.072+.068*v**6+.06*abs(u)**3;
+   const attach=id===-1?.95+.64*v+.09*a:id>=0?
+      (early?1.84+.56*a+.09*v:2.29+.39*e+.08*a):
+      id>=-4?1.49+.36*v+.055*a+.045*(-2-id):1.74+.13*v+.04*a;
+   const release=3.55+(id>=0?.245*(1-id/41)+.10*(1-v):id===-1?.48-.045*v:.345+.06*(1-v))+.15*random();
    data.set([u,v,a,b,c,d,e,attach,release,size*(.88+.23*random()),floor(random()*chars.length),
      random(),sin(4*u+id)+.02*(random()-.5),random()],p+18);
  }
@@ -113,48 +106,122 @@ function model(){
 }
 // Instance layout: projected xyz, baseline xy, height, rgb, atlas index.
 // Shared simulation for hardware instancing and the CPU depth rasterizer.
-function pose({data:D,groups,stride},out,t){
+// The same stem rows first trace the liquid surface and then bind to the stalk.
+function water(D,i,t,out,p,ground,top){
+ const u=D[i+18],v=D[i+19],a=D[i+20],b=D[i+21],c=D[i+22],d=D[i+23];
+ const impact=t-.70, squash=smooth((impact+.017)/.056);
+ const latitude=v*PI,az=u+v*1.48+.19*t;
+ const trail=d>.968;
+ const radius=23*sin(latitude)*(.51+.84*v)*(1+.46*squash);
+ const stretch=(1+.24*t)*(1-.81*squash);
+ const bottom=mix(top-3,ground,clamp(.22*t/.7+.78*(t/.7)**2));
+ let x=radius*sin(az),z=radius*cos(az);
+ let y=bottom-54*(1-v)*stretch-(trail?35*c+17:0)*(1-squash);
+ let light=clamp(.105+.15*b+.78*abs(sin(az))**6+.73*v**7+
+   .88*Math.exp(-13*((v-.55)**2+(sin(az)+.52)**2))+
+   .56*Math.exp(-96*(v-.84+.08*sin(az))**2));
+ let alpha=clamp((t-.008)*16)*(trail?.36:1);
+ let rotation=az*.36;
+ const wave=smooth((impact-.012)/.082);
+ if(wave>0){
+   const k=u+v*6.28, age=max(0,impact-.025);
+   const crown=.52+.48*cos(k*8);
+   const flight=clamp(age/(.21+.20*crown+.1*d));
+   const r=(19+42*flight)*(1+.18*b)*(1-.82*smooth((impact-.31)/.35));
+   const height=4*flight*(1-flight)*(8+32*crown)*(.28+.72*c);
+   x=mix(x,r*sin(k),wave);z=mix(z,r*cos(k),wave);
+   y=mix(y,ground-height,wave);
+   light=mix(light,.2+.58*c+.21*crown,wave);
+   rotation+=flight*(b-.5)*3;
+   alpha=mix(alpha,.97-.79*flight,wave);
+ }
+ out[p]=256+x;out[p+1]=y+.245*z;out[p+2]=z;
+ out[p+3]=cos(rotation);out[p+4]=sin(rotation);
+ out[p+5]=mix(3.45,4.65,wave)*(.8+.36*c);
+ out[p+6]=alpha*(7+248*light**1.58);out[p+7]=alpha*(29+225*light);
+ out[p+8]=alpha*(52+203*sqrt(light));out[p+9]=D[i+28];
+}
+function ripples(D,out,count,t,ground){
+ if(t<=.7||t>1.91)return count;
+ for(let j=0;j<1280;j++){
+   const i=j*32,a=D[i+20],b=D[i+21],c=D[i+22],d=D[i+23];
+   const ring=j%3,age=t-.7-.082*ring;
+   if(age<=0)continue;
+   const k=6.283185*(j/1280+.002*a),s=sin(k),z=cos(k);
+   const f=clamp(age/(1.2-.16*ring));
+   let r=(12+178*f*(1.46-.46*f))+3*(a-.5)+2*sin(6*k-5*f);
+   let h=0,alpha=(1-smooth(f))*(.29+.71*b)*(.74+.26*cos(k*4+ring+f));
+   if(j<105){
+     const g=clamp(age/(.28+.29*c));
+     r=(20+g*(51+47*b));h=4*g*(1-g)*(10+43*d);
+     alpha=(1-smooth(g))*(.45+.52*a);
+   }else if(j<300){
+     r*=.32;h=-d*19;alpha*=.37*(1-smooth(age/.55));
+   }
+   alpha*=smooth(age/.075);
+   if(alpha<.012)continue;
+   const p=count++*10;
+   out[p]=256+s*r;out[p+1]=ground+.245*z*r-h;out[p+2]=z*r;
+   out[p+3]=cos(k);out[p+4]=sin(k);out[p+5]=3.6+1.7*b;
+   out[p+6]=alpha*(96+146*d);out[p+7]=alpha*(173+75*d);out[p+8]=alpha*255;
+   out[p+9]=D[i+28];
+ }
+ return count;
+}
+
+function pose({data:D,groups,stride},out,t,H=800,W=1320){
  let count=0;
- const phase=smooth((t-6)/2.5),turn=.094*(t-9)+.025*sin(.8*t),growth=99*(1-smooth((t-1.7)/1.53));
- const sway=2*sin(.86*t),breath=sin(1.55*t),settle=smooth((t-8)/4);
+ const phase=smooth((t-2.18)/.92),turn=.21*(t-3.23)+.025*sin(t*2.1);
+ const sway=2*sin(t*2.15),breath=sin(2.55*t),settle=.32;
+ // Keep the impact on the centre line. Ease the plant into its final framing.
+ const ground=340+.30*H,top=340-.5*H;
+ const framing=smooth((t-.99)/1.82),lift=(ground-647.66)*(1-framing);
+ const density=smooth((t-2.17)/.54),arrival=smooth((t-1.56)/.55);
+ const wide=.53+.47*smooth((t-1.86)/.63);
  for(const {id,first,end} of groups){
    const pink=id>=0,leaf=id>=-4&&id<=-2,q=id/41;
-   if(t<(pink?2.68:id===-1?0:leaf?1.5:2.1))continue;
-   const delay=.34*(1-q)+.065*sin(id*19);
-   const open=pink?smooth((t-6-delay)/(2.43-delay*.7)):1;
+   if(t<(pink?1.55:id===-1?0:leaf?1.27:1.50))continue;
+   const delay=.19*(1-q)+.026*sin(id*19);
+   const open=pink?smooth((t-2.18-delay)/(.895-delay*.9)):1;
    const bend=open*(1-open),pivot=.27*bend*q;
    const rot=pink?turn+.012*sin(id+t):.25*turn;
    const cs=cos(rot),sn=sin(rot);
    const outer=pink?pow(q,12):0;
-   const wide=.53+.47*smooth((t-3.85)/2.4);
+   const petalMotion=1.55*open*sin(t+id);
    for(let i=first*stride;i<end*stride;i+=stride){
      const u=D[i+18],v=D[i+19],a=D[i+20],b=D[i+21],c=D[i+22],d=D[i+23],e=D[i+24];
-     const age=t-D[i+25],free=t-D[i+26],span=pink?(D[i+25]>6.25?.38:1.06):.34;
-     if(age<=-span||free>=3.8)continue;
-     const loose=smooth(-age/span),bound=1-loose;
-     let alpha=smooth((age+span)/(.48*span)),size=D[i+27];
+     const stalk=id===-1,age=t-D[i+25],free=t-D[i+26];
+     const span=pink?(D[i+25]<2.29?.30:.147):.18;
+     const transfer=stalk?smooth((age+.06)/.22):1;
+     if(!stalk&&age<=-span)continue;
+     if(transfer<1){
+       water(D,i,t,out,count*10,ground,top);
+       if(!transfer){count++;continue}
+     }
+     const loose=stalk?0:smooth(-age/span),bound=1-loose;
+     let alpha=stalk?1:smooth((age+span)/(.48*span)),size=D[i+27];
      let x,y,z,nx,ny,nz,tx,ty,tz;
      if(pink){
        const f=open+bend*(.36*(1-v)-.22*u*u);
        const radius=wide+(1-wide)*f+.004*breath*open;
        x=mix(D[i],D[i+9],f)*radius;
        z=mix(D[i+2],D[i+11],f)*radius;
-       y=mix(D[i+1],D[i+10],f)+v*(pivot*155+open*1.55*sin(t+id));
+       y=mix(D[i+1],D[i+10],f)+v*(pivot*155+petalMotion);
        // Rotate the distal part out from the receptacle before the rim rolls back.
        const dr=pivot?pivot*v*y/(sqrt(x*x+z*z)+1):0;
        x*=1+dr;z*=1+dr;
        nx=mix(D[i+6],D[i+15],f);ny=mix(D[i+7],D[i+16],f);nz=mix(D[i+8],D[i+17],f);
        tx=mix(D[i+3],D[i+12],f);ty=mix(D[i+4],D[i+13],f);tz=mix(D[i+5],D[i+14],f);
-       const arrival=smooth((t-2.63)/1.38);
+
        y*=.12+.88*arrival;
-       const density=smooth((t-6.28)/1.34);
+
        alpha*=mix(.79+.48*smooth((v-.62)*2.64),1,density);
 
      }else{
        x=D[i];y=D[i+1];z=D[i+2];tx=D[i+3];ty=D[i+4];tz=D[i+5];
        nx=D[i+6];ny=D[i+7];nz=D[i+8];
        if(leaf){
-         const grow=smooth((age+.24)/.61),base=[.47,.635,.29][-id-2];
+         const grow=smooth((age+.16)/.32),base=[.47,.635,.29][-id-2];
          const center=stem(base);
          x=mix(center,x,.8+.2*grow);
          y=mix(336*(base-1),y,.64+.36*grow)+27*v*(1-grow)+v*1.4*breath;
@@ -162,46 +229,40 @@ function pose({data:D,groups,stride},out,t){
        }
      }
      let X=x*cs+z*sn,Z=z*cs-x*sn,Y=y;
-     // Detached glyphs keep the orientation at the instant of release.
-     if(free>0){
-       const at=t-free,theta=.094*(at-9)+.025*sin(.8*at);
-       const a0=pink?theta+.012*sin(id+at):.25*theta;
-       X=x*cos(a0)+z*sin(a0);Z=z*cos(a0)-x*sin(a0);
-     }
      const normalX=nx*cs+nz*sn,normalZ=nz*cs-nx*sn;
      let angle=0;
      if(loose>0){
        const spin=b*6.283+loose*3.9+.018*y;
        if(pink){
-         const h=c<.62?313*d:54*d;
-         const stream=span>.6?1:.085;
+         const h=c<.62?273*d:54*d;
+         const stream=span>.2?1:.085;
          X=mix(X,cos(spin)*(18+80*d)-.16*h,loose*stream);
          Z=mix(Z,sin(spin)*(18+80*d),loose*stream);
          Y=mix(Y,-h,loose*stream)+12*loose*sin(spin);
          alpha*=1-loose*(.16+.2*b);
        }else{
-         X+=loose*(b-.5)*76;Z+=loose*(c-.5)*56;
+         X+=loose*(b-.5)*34;Z+=loose*(c-.5)*31;
          Y=Y*(1-loose*.04)+loose*(d-.8)*55;
          alpha*=1-loose*(.23+.2*sin(16*t+c*12));
        }
        angle=loose*(spin-4);
      }
      if(free>0){
-       const f=free*(.65+1.05*c)*(d>.91?1.7:1);
-       const k=.029*X+b*6.28,h=.029*Y+e*5,j=.029*Z+d*7;
-       // Curl of a cyclic sine vector potential integrated along the drift.
-       const dx=sin(j+f)-sin(j),dy=sin(k+f)-sin(k),dz=sin(h+f)-sin(h);
-       const sign=normalZ<0?-1:1;
-       X+=sign*normalX*19*f+f*f*(b-.5)*7+dx*9;
-       Y+=sign*ny*17*f+f*f*4+dy*8;
-       Z+=abs(normalZ)*16*f+dz*10;
-       alpha*=1-smooth((free-1.25)/2.55);
-       angle+=(a-.5)*4*free;
+       const f=clamp(free/(4.49-D[i+26])),ease=f*f*(2-f);
+       const h=b*6.283,drift=(.4+1.2*c)*ease;
+       X+=drift*(.36*X+sin(h)*min(205,.23*W)+normalX*24);
+       Y+=drift*(66+cos(h)*85)+18*ease*sin(6*f+h);
+       Z+=drift*248*(d-.42);
+       angle+=(a-.5)*4*ease;
+       size*=1+drift*(d-.42)*.65;
+       alpha*=1-smooth(f*(1+.35*e));
+     }
+     if(leaf&&age<.17){
+       const dew=1-smooth((age+.13)/.30);
+       angle+=dew*(a-.5);
      }
      const tilt=.315;
      const py=.949*Y-tilt*Z,depth=.949*Z+tilt*Y;
-     const edge=clamp((min(259-abs(X),min(318-py,371+py)))/22);
-     alpha*=edge;
      if(alpha<.007)continue;
      const light=abs(-.43*normalX+.78*ny+.44*normalZ);
      let r,g,blue;
@@ -212,13 +273,17 @@ function pose({data:D,groups,stride},out,t){
           .08*D[i+30]+.12*(a-.5)+.08*(1-open));
        const lit=clamp((level-.59)*2.44);
        r=min(255,35+298*level);g=4+49*level+79*lit;blue=18+106*level+65*lit;
-       g*=.62+.38*open;blue*=.81+.19*open;if(free>0){let glint=smooth(free*3);r=mix(r,255,glint);g=mix(g,82,glint);blue=mix(blue,134,glint)}
+       g*=.62+.38*open;blue*=.81+.19*open;
      }else{
        const shade=id===-1?(.11+.69*max(0,.72*normalZ-.69*normalX))*(1-.72*phase*smooth((v-.65)*3)):
          leaf?(.34+.82*light)*(.38+.62*smooth(v*1.8))*(id===-3?.47:id===-4?.88:1.55)*
          (.84+.40*sin(3*u+id)+.18*(1-abs(u))):
          (.66+.54*light)*(1-.89*phase);
        r=6+63*shade;g=23+203*shade;blue=17+158*shade;
+       if(leaf&&age<.17){
+         const dew=1-smooth((age+.13)/.30);
+         r=mix(r,145,dew);g=mix(g,205,dew);blue=mix(blue,235,dew);
+       }
      }
      const lum=alpha*(.81+.42*D[i+29]+.035*sin(2*t+19*b));
      let bx=tx*cs+tz*sn,by=.949*ty-tilt*(tz*cs-tx*sn);
@@ -227,13 +292,28 @@ function pose({data:D,groups,stride},out,t){
      angle+=.075*(D[i+31]-.5);
      const co=(abs(angle)<.05?1:cos(angle))*scale,si=(abs(angle)<.05?angle:sin(angle))*scale;
      const p=count++*10;
-     out[p]=256+X+sway*(1+min(0,y/336));out[p+1]=332-py-10*settle-growth*clamp(1+Y/336);
-     out[p+2]=depth;out[p+3]=bx*co-by*si;out[p+4]=-by*co-bx*si;
-     out[p+5]=size*(.88+.12*bound);
-     out[p+6]=r*lum;out[p+7]=g*lum;out[p+8]=blue*lum;out[p+9]=D[i+28];
+     const px=256+X+sway*(1+min(0,y/336))+34*(1-framing);
+     const sy=332-py-10*settle+lift;
+     if(transfer<1){
+       const arc=sin(PI*transfer);
+       out[p]=mix(out[p],px,transfer)+arc*12*sin(5*b+4*transfer);
+       out[p+1]=mix(out[p+1],sy,transfer)-arc*(8+13*a);
+       out[p+2]=mix(out[p+2],depth,transfer);
+       out[p+3]=mix(out[p+3],bx*co-by*si,transfer);
+       out[p+4]=mix(out[p+4],-by*co-bx*si,transfer);
+       out[p+5]=mix(out[p+5],size,transfer);
+       out[p+6]=mix(out[p+6],r*lum,transfer);
+       out[p+7]=mix(out[p+7],g*lum,transfer);
+       out[p+8]=mix(out[p+8],blue*lum,transfer);
+     }else{
+       out[p]=px;out[p+1]=sy;out[p+2]=depth;
+       out[p+3]=bx*co-by*si;out[p+4]=-by*co-bx*si;
+       out[p+5]=size*(.88+.12*bound);
+       out[p+6]=r*lum;out[p+7]=g*lum;out[p+8]=blue*lum;out[p+9]=D[i+28];
+     }
    }
  }
- return count;
+ return ripples(D,out,count,t,ground);
 }
 function atlas(){
  const sheet=document.createElement('canvas');sheet.width=512;sheet.height=384;
@@ -254,12 +334,13 @@ function hardware(canvas,gl,sheet,instances){
  layout(location=0) in vec3 pos;
  layout(location=1) in vec3 axis;
  layout(location=2) in vec4 tint;
+ uniform vec2 frameSize;
  out vec2 uv;
  out vec3 color;
  void main(){
    vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)-.5;
    vec2 offset=mat2(axis.xy,-axis.y,axis.x)*(q*vec2(.77,1.08))*axis.z;
-   gl_Position=vec4((pos.xy+offset)/vec2(256.,-340.)+vec2(-1.,1.),-pos.z/640.,1.);
+   gl_Position=vec4((pos.xy+offset-vec2(256.,340.))*vec2(2.,-2.)/frameSize,-pos.z/640.,1.);
    uv=(vec2(mod(tint.w,16.)*32.+16.,floor(tint.w/16.)*64.+16.)+q*vec2(22.,31.))/vec2(512.,384.);
    color=tint.rgb/255.;
  }`);
@@ -268,7 +349,7 @@ function hardware(canvas,gl,sheet,instances){
  void main(){
    float ink=texture(glyphs,uv).a;
    if(ink<.065)discard;
-   pixel=vec4(color*min(1.,ink*1.72),1.);
+   float a=min(1.,ink*1.72); pixel=vec4(color*a,a*min(1.,max(color.r,color.g)*2.));
  }`);
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -295,7 +376,7 @@ function hardware(canvas,gl,sheet,instances){
  void main(){
    vec3 textColor=textureLod(field,uv,0.).rgb;
    vec3 glow=textureLod(field,uv,3.5).rgb*.16+textureLod(field,uv,5.).rgb*.075;
-   pixel=vec4(textColor+glow,1.);
+   pixel=vec4(textColor+glow,textureLod(field,uv,0.).a);
  }`,composite);
  gl.linkProgram(composite);
  if(!gl.getProgramParameter(composite,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(composite));
@@ -310,10 +391,11 @@ function hardware(canvas,gl,sheet,instances){
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,field,0);
  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Depth buffer unavailable');
- gl.clearColor(0,0,0,1);
- return {draw(count){
+ gl.clearColor(0,0,0,0);
+ const frameSize=gl.getUniformLocation(program,'frameSize');
+ return {draw(count,W,H){
    gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.useProgram(program);
-   gl.enable(gl.DEPTH_TEST);gl.bindTexture(gl.TEXTURE_2D,texture);
+   gl.uniform2f(frameSize,W,H);gl.enable(gl.DEPTH_TEST);gl.bindTexture(gl.TEXTURE_2D,texture);
    gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    if(count){gl.bufferSubData(gl.ARRAY_BUFFER,0,instances,0,count*10);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count)}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
@@ -344,15 +426,15 @@ function software(canvas,sheet,A){
    }
    return new Float32Array(pixels);
  }
- return {draw(count){
-   const W=canvas.width,H=canvas.height,S=W/512;
+ return {draw(count,worldWidth){
+   const W=canvas.width,H=canvas.height,S=W/worldWidth;
    if(!frame||W!==frame.width){
      frame=ctx.createImageData(W,H);z=new Float32Array(W*H);cache=[];
    }
    z.fill(-1000);
    const rgba=frame.data;new Uint32Array(rgba.buffer).fill(0xff000000);
    for(let i=0;i<count*10;i+=10){
-     const x=Math.round(S*A[i]),y=Math.round(S*A[i+1]),size=Math.round(S*A[i+5]);
+     const x=Math.round(W/2+S*(A[i]-256)),y=Math.round(H/2+S*(A[i+1]-340)),size=Math.round(S*A[i+5]);
      if(x<size||x>=W-size||y<size||y>=H-size)continue;
      const rot=Math.round(Math.atan2(A[i+4],A[i+3])*16/PI)+16;
      const key=(size*34+rot)*100+A[i+9];
@@ -373,70 +455,131 @@ function software(canvas,sheet,A){
  },dispose(){cache=frame=z=null}};
 }
 // Playback
-const standalone=document.documentElement.hasAttribute('data-rose-only');
-const root=document.documentElement,compact=matchMedia('(max-width:760px), (pointer:coarse)').matches;
+const root=document.documentElement;
+const standalone=root.hasAttribute('data-rose-only');
+const home=root.hasAttribute('data-rose-home');
+const compact=matchMedia('(max-width:760px), (pointer:coarse)').matches;
 if(compact)root.classList.add('mobile-lite');
+if(!standalone&&!home)return;
 const motion=matchMedia('(prefers-reduced-motion:reduce)');
-const navigation=performance.getEntriesByType('navigation')[0]?.type;
-let internal=false;
-try{internal=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch{}
-if(!standalone&&(motion.matches||navigation==='back_forward'||(navigation!=='reload'&&internal)))return;
-root.classList.add('brand-preparing');
-let frame,intro,renderer,done=false,deadline=setTimeout(finish,20000);
+const key='holostasis:intro:water';
+if(motion.matches&&!standalone)return;
+try{if(!standalone&&sessionStorage.getItem(key))return}catch{}
+const canvas=document.createElement('canvas');
+let gl;
+try{gl=canvas.getContext('webgl2',{antialias:false,alpha:true,depth:false,premultipliedAlpha:true})}catch{}
+if(!gl&&!standalone)return;
+if(!standalone&&!document.documentElement.animate){gl?.getExtension("WEBGL_lose_context")?.loseContext();return}
+let intro,renderer,frame,done=false,skipping=false,epoch,resize=true,W,H;
+const events=new AbortController(),options={signal:events.signal};
+const entrance=[],locked=[];
+let deadline=setTimeout(finish,6000);
 function finish(){
  if(done)return;
  done=true;
- clearTimeout(deadline);cancelAnimationFrame(frame);
+ clearTimeout(deadline);cancelAnimationFrame(frame);events.abort();
  root.classList.remove('brand-preparing','brand-opening');
- if(intro){intro.hidden=true;intro.replaceChildren()}
- renderer?.dispose();renderer=null;
- removeEventListener('keydown',escape);removeEventListener('pagehide',finish);
- motion.removeEventListener('change',finish);
+ root.style.removeProperty("--rain-scale");root.style.removeProperty("--rain-opacity");
+ intro?.remove();
+ for(const item of locked)item.inert=false;
+ for(const anim of entrance)anim.cancel();
+ try{renderer?.dispose()}finally{
+   renderer=null;
+   gl?.getExtension('WEBGL_lose_context')?.loseContext();
+   gl=null;
+ }
 }
-function escape(e){if(e.key==='Escape')finish()}
+function skip(){
+ if(done||skipping||standalone)return;
+ skipping=true;
+ root.style.removeProperty("--rain-scale");root.style.removeProperty("--rain-opacity");
+ cancelAnimationFrame(frame);
+ clearTimeout(deadline);deadline=setTimeout(finish,225);
+ const fade=intro.animate([{opacity:1},{opacity:0}],{duration:185,easing:'ease-out',fill:'forwards'});
+ fade.onfinish=finish;
+ for(const anim of entrance){anim.playbackRate=6;anim.play()}
+}
+function reveal(){
+ // Scrub paused entrance animations from the particle clock to avoid timer drift.
+ function add(selector,delay,from,to){
+   for(const node of document.querySelectorAll(selector)){
+     const animation=node.animate([from,to],{duration:920-delay,delay,fill:'both',easing:'cubic-bezier(.2,.67,.25,1)'});
+     animation.pause();animation.currentTime=0;entrance.push(animation);
+   }
+ }
+ add('.hero-bio img,.creator-carousel',0,{opacity:0,scale:'1.04'},{opacity:1,scale:'1'});
+ add('.site-header',50,{opacity:0,translate:'0 -10px'},{opacity:1,translate:'0 0'});
+ document.querySelectorAll('.welcome-copy > *, .hero-bio').forEach((el,i)=>{
+   const a=el.animate([{opacity:0,translate:'0 15px'},{opacity:1,translate:'0 0'}],
+      {delay:75+45*i,duration:585,easing:'cubic-bezier(.2,.67,.25,1)',fill:'both'});
+   a.pause();a.currentTime=0;entrance.push(a);
+ });
+}
 function start(){
  if(done)return;
  intro=document.querySelector('.brand-intro');
  if(!intro)return finish();
- intro.innerHTML='<canvas aria-hidden="true"></canvas><button type="button">Skip intro</button>';
- intro.removeAttribute('aria-hidden');
- if(standalone)intro.querySelector('button').remove();
- else intro.querySelector('button').onclick=finish;
- addEventListener('keydown',escape);if(!standalone)addEventListener('pagehide',finish);
- motion.addEventListener('change',finish);
- root.classList.add('brand-opening');
- let canvas=intro.querySelector('canvas');
  try{
+   intro.replaceChildren(canvas);
+   if(!standalone){
+     for(const el of document.querySelectorAll('body > header,body > main,body > footer')){
+       if(!el.inert){el.inert=true;locked.push(el)}
+     }
+     intro.addEventListener('click',skip,options);
+     addEventListener('keydown',e=>{if(e.key==='Escape')skip()},options);
+     motion.addEventListener('change',finish,options);
+     addEventListener('pagehide',finish,options);
+   }
+   canvas.addEventListener('webglcontextlost',finish,options);
+   addEventListener('resize',()=>{resize=true},options);
    const sheet=atlas(),instances=new Float32Array(N*10),sim=model();
-   function fallback(){
-     if(done)return;
-     const next=canvas.cloneNode(false);canvas.replaceWith(next);canvas=next;
-     canvas.width=640;canvas.height=850;
-     renderer=software(canvas,sheet,instances);
+   function fit(){
+     const width=intro.clientWidth,height=intro.clientHeight;
+     if(!width||!height)throw Error('Empty viewport');
+     const scale=min(width/512,height/788);
+     H=height/scale;W=width/scale;
+     // Clear outside the particle envelope with CSS instead of shading empty pixels.
+     W=min(W,1024);
+     canvas.style.width=W*scale+'px';
+     const quality=min(compact?1.65:1.95,sqrt(2100000/(W*H)));
+     canvas.width=Math.round(W*quality);canvas.height=Math.round(H*quality);
+     renderer?.dispose();
+     renderer=gl?hardware(canvas,gl,sheet,instances):software(canvas,sheet,instances);
+     resize=false;
    }
-   try{
-     const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false});
-     if(!gl)throw Error('WebGL2 unavailable');
-     const factor=compact?2:3;
-     canvas.width=512*factor;canvas.height=680*factor;
-     renderer=hardware(canvas,gl,sheet,instances);
-     canvas.addEventListener('webglcontextlost',fallback,{once:true});
-   }catch{fallback()}
-   let epoch;
+   fit();
+   if(!standalone){reveal();root.style.setProperty("--rain-scale","1.04");root.style.setProperty("--rain-opacity","0")}
    function tick(now){
-     if(done)return;
-     if(epoch===undefined)epoch=now;
-     const t=(now-epoch)/1000;
-     if(!standalone&&t>=15)return finish();
+     if(done||skipping)return;
      try{
-       const count=pose(sim,instances,t%15);
-       renderer.draw(count);
-       frame=requestAnimationFrame(tick);
-     }catch(error){console.warn('Rose playback stopped',error);finish()}
+       if(resize)fit();
+       if(epoch===undefined){
+         epoch=now;
+         if(!standalone)try{sessionStorage.setItem(key,'1')}catch{}
+       }
+       const elapsed=(now-epoch)/1000;
+       if(!standalone&&elapsed>=4.5)return finish();
+       const t=standalone?(motion.matches?3.3:elapsed%4.5):elapsed;
+       const count=pose(sim,instances,t,H,W);
+       renderer.draw(count,W,H);
+       if(gl&&(gl.isContextLost()||gl.getError()!==gl.NO_ERROR))return finish();
+       if(!standalone&&t>=3.55){
+         const dt=t-3.55;
+         const progress=smooth(dt/.9);
+         root.style.setProperty("--rain-scale",1.04-.04*progress);
+         root.style.setProperty("--rain-opacity",progress);
+         intro.style.backgroundColor='rgba(0,0,0,'+(1-smooth(dt/.81))+')';
+         canvas.style.opacity=1-smooth((dt-.55)/.39);
+         for(const a of entrance)a.currentTime=dt*1000;
+       }
+       if(!standalone||!motion.matches)frame=requestAnimationFrame(tick);
+     }catch(error){finish();console.warn('Intro skipped',error)}
    }
-   clearTimeout(deadline);if(!standalone)deadline=setTimeout(finish,16500);
+   clearTimeout(deadline);
+   if(!standalone)deadline=setTimeout(finish,5000);
    frame=requestAnimationFrame(tick);
- }catch(error){console.warn('Rose initialization failed',error);finish()}
+ }catch(error){finish();console.warn('Intro skipped',error)}
 }
+root.classList.add('brand-preparing');
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
