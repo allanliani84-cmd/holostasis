@@ -5,11 +5,12 @@
   if(compact)root.classList.add('mobile-lite');
   const motion=matchMedia('(prefers-reduced-motion:reduce)');
   if(motion.matches)return;
-  const key='holostasis-water-opening-v1';
-  try {
-    if(sessionStorage.getItem(key)&&performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
-    sessionStorage.setItem(key,'shown');
-  }catch{}
+  // Replay for fresh visits and refreshes, regardless of earlier tab visits.
+  // Keep normal page-to-page navigation and browser Back immediate.
+  const navigation=performance.getEntriesByType('navigation')[0]?.type;
+  let internalNavigation=false;
+  try{internalNavigation=!!document.referrer&&new URL(document.referrer).origin===location.origin;}catch{}
+  if(navigation==='back_forward'||(navigation!=='reload'&&internalNavigation))return;
   root.classList.add('brand-preparing');
   let intro,frame,gl,finished=false,deadline;
   const finish=()=>{
@@ -38,7 +39,7 @@
     art.onerror=finish;
     art.src='assets/typographic-rose.webp?v=1';
   }
-  function render(scene,water,art){
+  function render(scene,water,art,software=false){
     try {
       const ratio=art.naturalHeight/art.naturalWidth;
       const width=Math.min(650,innerWidth*.96,innerHeight*.76/ratio),height=width*ratio;
@@ -48,7 +49,7 @@
         canvas.style.width=width+'px';canvas.style.height=height+'px';
       }
       const ctx=water.getContext('2d');
-      gl=scene.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'low-power'});
+      gl=software?null:scene.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'low-power'});
       if(!ctx){finish();return;}
       let drawRose;
       if(gl){
@@ -214,7 +215,14 @@
         ctx.globalAlpha=1;
       }
       frame=requestAnimationFrame(draw);
-    }catch{finish();}
+    }catch{
+      if(!software&&!finished){
+        // A canvas that attempted WebGL cannot switch context types in place.
+        const replacement=scene.cloneNode(false);
+        scene.replaceWith(replacement);gl=null;
+        render(replacement,water,art,true);
+      }else finish();
+    }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
