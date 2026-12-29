@@ -22,24 +22,6 @@
   width: min(620px,100vw,78vh);
   height: min(620px,100vw,78vh);
 }
-.water-opening-signature {
-  position: relative;
-  color: #f3f5ef;
-  text-align: center;
-  opacity: 0;
-  animation: water-opening-signature 5.35s ease both;
-}
-.water-opening-signature span {
-  font-family: var(--display,Georgia,serif);
-  font-size: clamp(2.8rem,8vw,4.8rem);
-  letter-spacing: -.025em;
-}
-.water-opening-signature p {
-  margin: .7rem 0 0;
-  color: #b9cce5;
-  font-family: var(--display,Georgia,serif);
-  font-size: clamp(1.15rem,4vw,1.6rem);
-}
 .water-opening-skip {
   position: absolute;
   right: max(20px,env(safe-area-inset-right));
@@ -57,11 +39,6 @@
 @keyframes water-opening-veil {
   0%,88% { opacity: 1; }
   100% { opacity: 0; }
-}
-@keyframes water-opening-signature {
-  0%,73% { opacity: 0; transform: translateY(10px); }
-  85%,95% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .brand-intro { display: none !important; }
