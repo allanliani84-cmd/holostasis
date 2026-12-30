@@ -400,7 +400,7 @@ let gl;
 try{gl=canvas.getContext('webgl2',{antialias:false,alpha:true,depth:true,premultipliedAlpha:true})}catch{}
 if(!gl&&!standalone)return;
 if(!standalone&&!document.documentElement.animate){gl?.getExtension("WEBGL_lose_context")?.loseContext();return}
-let worker,intro,renderer,frame,done=false,skipping=false,epoch,resize=true,W,H;
+let worker,intro,renderer,frame,done=false,epoch,resize=true,W,H;
 const events=new AbortController(),options={signal:events.signal};
 const entrance=[],locked=[];
 let deadline=setTimeout(finish,4000);
@@ -408,7 +408,7 @@ function finish(){
  if(done)return;
  done=true;if(home)root.classList.add('rose-complete');
  clearTimeout(deadline);cancelAnimationFrame(frame);events.abort();worker?.terminate();
- root.classList.remove('rose-ready','rose-skip','brand-preparing','brand-opening');
+ root.classList.remove('rose-ready','brand-preparing','brand-opening');
  root.classList.remove("rose-reveal");
  intro?.remove();
  for(const item of locked)item.inert=false;
@@ -420,14 +420,9 @@ function finish(){
  }
 }
 function skip(){
- if(done||skipping||standalone)return;
- skipping=true;try{sessionStorage.setItem(key,'1')}catch{}
- root.classList.add('rose-skip');
- cancelAnimationFrame(frame);
- clearTimeout(deadline);deadline=setTimeout(finish,225);
- const fade=intro.animate([{opacity:1},{opacity:0}],{duration:185,easing:'ease-out',fill:'forwards'});
- fade.onfinish=finish;
- for(const anim of entrance.slice(2)){anim.finish()}
+ if(done||standalone)return;
+ try{sessionStorage.setItem(key,'1')}catch{}
+ finish();
 }
 // Let the compositor play the entrance. No frame-by-frame DOM writes.
 function reveal(){
@@ -438,6 +433,7 @@ function reveal(){
  }
  add(intro.firstChild,100,735,{opacity:1},{opacity:0});
  add(canvas,610,310,{opacity:1},{opacity:0});
+ add(intro.querySelector('.skip-intro'),100,300,{opacity:1},{opacity:0});
  for(const el of document.querySelectorAll('.hero-bio img,.creator-carousel'))
    add(el,102,796,{opacity:0,scale:'1.035'},{opacity:1,scale:'1'});
  add(document.querySelector('.site-header'),450,441,{opacity:0,translate:'0 -10px'},{opacity:1,translate:'0 0'});
@@ -458,7 +454,11 @@ function start(){
      for(const el of document.querySelectorAll('body > header,body > main,body > footer')){
        if(!el.inert){el.inert=true;locked.push(el)}
      }
-     intro.addEventListener('pointerup',skip,options);
+     canvas.setAttribute('aria-hidden','true');
+     const button=document.createElement('button');
+     button.type='button';button.className='skip-intro';button.textContent='Skip intro';
+     intro.append(button);
+     // Click only: finishing on pointerup would let the tap land on the page underneath.
      intro.addEventListener('click',skip,options);
      addEventListener('keydown',e=>{if(e.key==='Escape')skip()},options);
      motion.addEventListener('change',finish,options);
@@ -489,7 +489,7 @@ function start(){
    // Frame pacing during the drop can lower the tier before any pink appears.
    let probeTime,sync=null,prev=0,samples=0,late=0;
    function arm(){
-     if(done||skipping)return;
+     if(done)return;
      try{
        let cost=0;
        if(sync){
@@ -512,7 +512,7 @@ function start(){
      }catch{finish()}
    }
    function prepare(data){
-     if(done||skipping)return;
+     if(done)return;
      try{
        if(!renderer.ready()){frame=requestAnimationFrame(()=>prepare(data));return}
        canvas.style.visibility='hidden';
@@ -531,7 +531,7 @@ function start(){
    }
    worker.onmessage=e=>{worker.terminate();worker=null;prepare(e.data)};
    function tick(now){
-     if(done||skipping)return;
+     if(done)return;
      try{
        if(resize)fit();
        if(epoch===undefined){
