@@ -1,8 +1,21 @@
 const { createHmac } = require('node:crypto');
 const { isIP } = require('node:net');
+const { estimatePackage, money } = require('../quote-model.js');
 const backend = 'https://holostasis-automotive-draft.a1n2rf.chatgpt.site';
 const cookieName = '__Host-holostasis_account=';
 const tokenPattern = /^[0-9a-f]{64}$/;
+
+// Describe the chosen package from the shared price list, never from prices or text sent by the browser.
+function describe(quote, data) {
+  const vehicle = quote.pack.clean === 'bike' ? 'motorbike'
+    : quote.pack.clean ? (['medium','large'].includes(data.size) ? data.size : 'small')
+    : ['car','motorbike'].includes(data.vehicle) ? data.vehicle : '';
+  return [
+    ...(vehicle ? ['Vehicle: '+vehicle] : []),
+    ...quote.lines.slice(1).map(line => line.label),
+    'Website estimate: '+money(quote.min)+(quote.max===quote.min ? '' : '–'+money(quote.max))+', travel not included',
+  ].join('\n');
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -29,11 +42,19 @@ module.exports = async function handler(req, res) {
       const data = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
       if (!['availability','hold','release','book'].includes(data?.action)) return fail(400, 'Invalid booking action.');
       action = data.action;
+      const quote = data.package ? estimatePackage(data.package, data) : null;
+      if (data.package && !quote) return fail(400, 'Choose your service and extras again.');
+      const booking = action==='book';
+      const notes = booking && quote ? [describe(quote, data), data.notes].filter(Boolean).join('\n') : data.notes;
+      if (booking && notes?.length>1000) return fail(400, 'Please shorten your notes.');
       body = JSON.stringify({
         action:data.action,id:data.id,key:data.key,name:data.name,email:data.email,phone:data.phone,
-        location:data.location,notes:data.notes,website:data.website,asGuest:data.asGuest,termsVersion:data.termsVersion,
-        package:data.package,day:data.day,time:data.time,postcode:data.postcode,size:data.size,petHair:data.petHair,
-        photos:data.photos,filming:data.filming,shortReels:data.shortReels,longVideos:data.longVideos,
+        location:data.location,notes,website:data.website,asGuest:data.asGuest,termsVersion:data.termsVersion,
+        day:data.day,time:data.time,postcode:data.postcode,
+        ...(booking ? {} : {
+          package:data.package,size:data.size,petHair:data.petHair,photos:data.photos,
+          filming:data.filming,shortReels:data.shortReels,longVideos:data.longVideos,
+        }),
       });
       if (body.length>5000) return fail(413, 'The request is too large.');
     } catch {

@@ -120,6 +120,18 @@
     if (showPrice()) location.href = url(selected,selections());
   });
 
+  // Coming back from the booking page restores the earlier choice.
+  const earlier = new URLSearchParams(location.search);
+  const vehicle = document.querySelector('#shoot-vehicle');
+  if (vehicle && ['car','motorbike'].includes(earlier.get('vehicle'))) {
+    vehicle.value = earlier.get('vehicle');
+    vehicle.dispatchEvent(new Event('change'));
+  }
+  if (buttons.has(earlier.get('package'))) {
+    for (const name of ['shortReels','longVideos']) form.elements[name].value = Number(earlier.get(name)) || 0;
+    select(packages.find(pack => pack.id === earlier.get('package')));
+  }
+
   survey.addEventListener('submit',event => {
     event.preventDefault();
     const inputs = Object.fromEntries(new FormData(survey));
