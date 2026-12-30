@@ -59,6 +59,11 @@
   let busy = false;
   const storageKey = 'holostasis-booking-hold';
   const formStatus = document.querySelector('#booking-form-status');
+  const problem = document.querySelector('#booking-problem');
+  const retry = document.querySelector('#booking-retry');
+  let retryWork = null;
+  document.querySelector('#booking-problem-email').href = 'mailto:hello@holostasis.co.uk?subject=' +
+    encodeURIComponent('Booking request' + (quote ? ': '+quote.pack.name : ''));
   const guestPrompts = document.querySelectorAll('[data-guest-prompt]');
   const loginUrl = 'account.html?' + new URLSearchParams({ returnTo:'/book.html' + location.search });
   for (const link of document.querySelectorAll('[data-booking-login]')) link.href = loginUrl;
@@ -90,11 +95,22 @@
   const label = slot => formatDay.format(new Date(slot.day + 'T12:00:00Z')) + ' · ' + slot.time + '–' + slot.end_time;
 
   async function request(data) {
-    const response = await fetch(endpoint, {
-      cache: 'no-store',
-      ...(data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}),
-    });
-    const result = await response.json();
+    let response;
+    let result;
+    try {
+      response = await fetch(endpoint, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout?.(20000),
+        ...(data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}),
+      });
+      result = await response.json();
+    } catch {
+      throw Object.assign(Error('We could not reach the booking calendar. Check your connection and try again.'), { unavailable:true });
+    }
+    if (response.status>=500) {
+      throw Object.assign(Error('We could not reach the booking calendar just now.' +
+        (result.code ? ' Reference: '+result.code+'.' : '')), { unavailable:true });
+    }
     if (!response.ok) throw Object.assign(Error(result.error), { status: response.status });
     return result;
   }
@@ -132,29 +148,33 @@
     for (const slot of available) {
       const select = node('button',slot.time+'–'+slot.end_time+(quote?'':' · '+slot.service),'button ghost');
       select.type = 'button';
-      select.addEventListener('click', () => run(select, async () => {
-        document.querySelector('#booking-done').hidden = true;
-        try {
-          if (held) {
-            await request({ action:'release', id:held.id, key });
-            showHold(null);
+      select.addEventListener('click', () => {
+        // Trying again after a dropped reply reuses this key.
+        const attemptKey = newKey();
+        run(select, async () => {
+          document.querySelector('#booking-done').hidden = true;
+          try {
+            if (held) {
+              await request({ action:'release', id:held.id, key });
+              showHold(null);
+            }
+            key = attemptKey;
+            const result = await request({
+              action:'hold', id:slot.id, key, ...packageRequest, postcode, day:slot.day, time:slot.time,
+            });
+            showHold({ ...slot, expires:result.expires });
+            message.textContent = 'Your appointment time is held.';
+            details.scrollIntoView({ block:'nearest' });
+          } catch (error) {
+            if (error.status===409) {
+              showHold(null);
+              await reload();
+            }
+            throw error;
           }
-          key = newKey();
-          const result = await request({
-            action:'hold', id:slot.id, key, ...packageRequest, postcode, day:slot.day, time:slot.time,
-          });
-          showHold({ ...slot, expires:result.expires });
-          message.textContent = 'Your appointment time is held.';
-          details.scrollIntoView({ block:'nearest' });
-        } catch (error) {
-          if (error.status===409) {
-            showHold(null);
-            await load();
-          }
-          throw error;
-        }
-        await load();
-      }));
+          await reload();
+        });
+      });
       list.append(select);
     }
   }
@@ -210,22 +230,52 @@
       } catch { showIdentity(null); }
       return;
     }
-    const data = await request(quote ? { action:'availability', ...packageRequest, postcode } : undefined);
+    let data;
+    try { data = await request(quote ? { action:'availability', ...packageRequest, postcode } : undefined); }
+    catch (error) {
+      // Do not leave out-of-date times on screen.
+      slots = [];
+      monthPanel.hidden = true;
+      timeLabel.textContent = '';
+      list.replaceChildren();
+      throw error;
+    }
     refresh.hidden = false;
     showIdentity(data.customer);
     slots = data.slots.filter(matches).sort((left,right) => (left.day+left.time).localeCompare(right.day+right.time));
     renderCalendar();
   }
 
+  // The hold, booking or release has already succeeded, so a failed refresh must not look like it did not.
+  async function reload() {
+    try { await load(); }
+    catch {
+      refresh.hidden = false;
+      timeLabel.textContent = 'We could not refresh the other available times.';
+    }
+  }
+
   async function run(button, work) {
     if (busy) return;
     busy = true;
+    problem.hidden = true;
     if (button) button.disabled = true;
     formStatus.textContent = '';
     try { await work(); }
     catch (error) {
       const errorText = error.message || 'Please try again.';
-      if (held && button === submit) formStatus.textContent = errorText;
+      if (error.unavailable && button === submit) {
+        const link = node('a','hello@holostasis.co.uk');
+        link.href = 'mailto:hello@holostasis.co.uk?subject=' + encodeURIComponent('Please check my booking');
+        formStatus.replaceChildren('We could not confirm whether your appointment was reserved. Before booking another time, please email ',link,
+          ' and we will check.' + (customer ? ' You can also look in your profile.' : ''));
+      } else if (error.unavailable && button !== release) {
+        message.textContent = '';
+        document.querySelector('#booking-problem-text').textContent = errorText;
+        retryWork = work;
+        problem.hidden = false;
+        problem.scrollIntoView({ block:'nearest' });
+      } else if (held && (button === submit || button === release)) formStatus.textContent = errorText;
       else message.textContent = errorText;
     }
     finally {
@@ -246,9 +296,9 @@
       } catch (error) {
         if (error.status === 409) {
           showHold(null);
-          await load();
+          await reload();
         } else if (error.status === 401) {
-          await load();
+          await reload();
         }
         throw error;
       }
@@ -261,7 +311,7 @@
       done.hidden = false;
       done.scrollIntoView({ block: 'nearest' });
       message.textContent = 'Your time is reserved. Holostasis will confirm the service details and total separately.';
-      await load();
+      await reload();
     });
   });
 
@@ -272,7 +322,7 @@
       showHold(null);
       key = newKey();
       message.textContent = 'The time was released.';
-      await load();
+      await reload();
     });
   });
   postcodeForm.hidden = !quote;
@@ -295,6 +345,7 @@
       if (slots.length) monthPanel.scrollIntoView({ block:'nearest' });
     });
   });
+  retry.addEventListener('click', () => { if (retryWork) run(retry, retryWork); });
   refresh.addEventListener('click', event => run(event.currentTarget, load));
   run(null, async () => {
     const saved = savedHold();

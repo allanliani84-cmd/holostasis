@@ -7,9 +7,15 @@ const tokenPattern = /^[0-9a-f]{64}$/;
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const fail = (code, error) => res.status(code).json({ error });
+  // Log why the calendar failed, never who was booking. The same short code is shown to the customer.
+  let action = 'load';
+  const unavailable = (code, upstreamStatus) => {
+    console.error('Booking calendar unavailable', JSON.stringify({ code, action, upstreamStatus }));
+    return res.status(503).json({ error:'The booking calendar is temporarily unavailable.', code });
+  };
   if (!['GET', 'POST'].includes(req.method)) return fail(405, 'Method not allowed.');
   const accessToken = process.env.HOLOSTASIS_REVIEWS_TOKEN;
-  if (!accessToken) return fail(503, 'The booking calendar is temporarily unavailable.');
+  if (!accessToken) return unavailable('NOT-CONFIGURED');
 
   const ip = req.headers['x-vercel-forwarded-for'];
   const holdClient = typeof ip === 'string' && isIP(ip) ? createHmac('sha256', accessToken).update(ip).digest('hex') : '';
@@ -22,6 +28,7 @@ module.exports = async function handler(req, res) {
     try {
       const data = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
       if (!['availability','hold','release','book'].includes(data?.action)) return fail(400, 'Invalid booking action.');
+      action = data.action;
       body = JSON.stringify({
         action:data.action,id:data.id,key:data.key,name:data.name,email:data.email,phone:data.phone,
         location:data.location,notes:data.notes,website:data.website,asGuest:data.asGuest,termsVersion:data.termsVersion,
@@ -45,11 +52,17 @@ module.exports = async function handler(req, res) {
       },
       body,
       signal: AbortSignal.timeout(12000),
-      redirect: 'error',
+      // Never follow a redirect: it means the private service refused this website's access token.
+      redirect: 'manual',
     });
-    if (!response.headers.get('content-type')?.includes('application/json')) throw Error();
-    return res.status(response.status).json(await response.json());
-  } catch {
-    return fail(503, 'The booking calendar is temporarily unavailable.');
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      const refused = [401,403].includes(response.status) || (response.status>=300 && response.status<400);
+      return unavailable(refused ? 'ACCESS-REFUSED' : 'UNEXPECTED-REPLY', response.status);
+    }
+    const result = await response.json();
+    if (response.status>=500) return unavailable('SERVICE-ERROR', response.status);
+    return res.status(response.status).json(result);
+  } catch (error) {
+    return unavailable(error?.name==='TimeoutError' ? 'TIMEOUT' : error instanceof SyntaxError ? 'UNEXPECTED-REPLY' : 'UNREACHABLE');
   }
 };
