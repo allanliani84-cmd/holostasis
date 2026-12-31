@@ -1,0 +1,12 @@
+# Cloudflare's copy of the redirects in vercel.json. Change both together.
+/ /index.html 200
+/reviews-admin https://holostasis-automotive-draft.a1n2rf.chatgpt.site/reviews-admin.html 307
+/reviews-admin.html https://holostasis-automotive-draft.a1n2rf.chatgpt.site/reviews-admin.html 307
+/bookings-admin https://holostasis-automotive-draft.a1n2rf.chatgpt.site/bookings-admin.html 307
+/bookings-admin.html https://holostasis-automotive-draft.a1n2rf.chatgpt.site/bookings-admin.html 307
+/booking-calendar-admin https://holostasis-automotive-draft.a1n2rf.chatgpt.site/booking-calendar-admin.html 307
+/booking-calendar-admin.html https://holostasis-automotive-draft.a1n2rf.chatgpt.site/booking-calendar-admin.html 307
+/4-wheel-wonders.html /wheel-wonders.html 308
+/4-wheel-wonders /wheel-wonders.html 308
+/pocket-rockets.html /wheel-wonders.html 308
+/pocket-rockets /wheel-wonders.html 308

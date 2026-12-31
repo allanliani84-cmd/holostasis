@@ -50,8 +50,10 @@ module.exports = async function handler(req, res) {
       },
       body,
       signal: AbortSignal.timeout(15000),
-      redirect: 'error',
+      // Refuse redirects below: Cloudflare does not support redirect:'error'.
+      redirect: 'manual',
     });
+    if (result.status >= 300 && result.status < 400) throw Error();
     const contentType = result.headers.get('content-type');
     if (photo !== undefined && result.ok && contentType === 'image/jpeg') {
       res.setHeader('Content-Type', 'image/jpeg');

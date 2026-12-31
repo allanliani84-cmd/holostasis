@@ -1,0 +1,8 @@
+# Only these files are published on Cloudflare. Everything else in the repository stays off the website.
+/*
+!/assets
+!/*.html
+!/*.css
+!/*.js
+!/favicon.ico
+!/favicon.svg
