@@ -44,3 +44,17 @@
     width: 100%;
   }
 }
+
+/* My Bookings actions, also used once a booking is made */
+.appointment-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.appointment-actions .button,.appointment-change .button { min-height: 44px; justify-content: center; text-align: center; }
+:is(.calendar-menu,.appointment-change) summary { min-height: 44px; align-content: center; color: var(--steel); cursor: pointer; }
+.calendar-menu .appointment-actions { margin: 0 0 .5rem; }
+.appointment-change .contact-form { padding-block: .25rem .5rem; }
+.appointment-change textarea { min-height: 88px; font-size: 16px; }
+.change-kinds { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.change-kinds legend { margin-bottom: .5rem; padding: 0; }
+.appointment-change .change-kinds label { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .85rem; border: 1px solid var(--line); border-radius: .75rem; color: var(--text); font-family: var(--sans); font-size: 1rem; font-weight: 400; text-transform: none; cursor: pointer; }
+.change-kinds label:has(input:checked) { border-color: var(--steel); background: var(--green-soft); }
+.appointment-change .change-kinds input { width: 20px; height: 20px; padding: 0; accent-color: var(--steel); }
+.appointment .appointment-sent { padding: .75rem; border: 1px solid var(--steel); border-radius: .75rem; background: var(--green-soft); }

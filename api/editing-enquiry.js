@@ -1,8 +1,4 @@
-const { createHash } = require('node:crypto');
-
-// Resend's shared test sender needs no domain setup, but it only delivers to the address that owns the Resend account.
-const from = 'Holostasis website <onboarding@resend.dev>';
-const to = 'hello@holostasis.co.uk';
+const { isEmail, limiter, send } = require('./_email.js');
 
 // Each entry: label in the email, longest accepted text, and an optional format to check.
 const wholeNumber = /^[1-9]\d{0,4}$/;
@@ -25,17 +21,7 @@ const types = {
   custom: ['Custom project', []],
 };
 
-// Slows down repeated sending. Each server instance keeps its own count, so this is a speed bump, not a guarantee.
-const hour = 3600000;
-const recent = new Map();
-function tooMany(ip) {
-  const now = Date.now();
-  for (const [key, times] of recent) if (now - times.at(-1) > hour) recent.delete(key);
-  const times = (recent.get(ip) || []).filter(time => now - time < hour);
-  if (times.length >= 8) return true;
-  recent.set(ip, [...times, now]);
-  return false;
-}
+const tooMany = limiter(8);
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -62,7 +48,7 @@ module.exports = async function handler(req, res) {
   const name = text('name').replace(/\s+/g,' ');
   if (!name || name.length > 100) return fail(400, 'Enter your name.', 'name');
   const email = text('email');
-  if (email.length > 200 || !/^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/.test(email)) {
+  if (!isEmail(email)) {
     return fail(400, 'Enter a valid email address.', 'email');
   }
   const brief = text('brief');
@@ -81,16 +67,12 @@ module.exports = async function handler(req, res) {
     lines.push('Owns the files or has permission: yes');
   }
 
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return unavailable('NOT-CONFIGURED');
   if (tooMany(req.headers['x-vercel-forwarded-for'] || '')) {
     return fail(429, 'You have sent several enquiries in the last hour.');
   }
 
-  const body = JSON.stringify({
-    from,
-    to: [to],
-    reply_to: email,
+  const problem = await send({
+    replyTo: email,
     subject: type[0]+' enquiry from '+name,
     text: [
       'New enquiry from the Visual Layouts page. Reply to this email to answer '+name+'.',
@@ -98,28 +80,5 @@ module.exports = async function handler(req, res) {
       'What they need:\n'+brief,
     ].join('\n\n'),
   });
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        'User-Agent': 'website-enquiry/1.0',
-        // The same enquiry always has the same key, so sending it again within 24 hours cannot deliver it twice.
-        'Idempotency-Key': 'enquiry-' + createHash('sha256').update(body).digest('hex'),
-      },
-      body,
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) {
-      const code = [401,403].includes(response.status) ? 'ACCESS-REFUSED' : response.status===429 ? 'LIMIT-REACHED' : 'SERVICE-ERROR';
-      return unavailable(code, response.status);
-    }
-    // Only confirm once the email service has accepted the message and given it a reference.
-    const result = await response.json();
-    if (!result?.id) return unavailable('UNEXPECTED-REPLY', response.status);
-    return res.status(200).json({ ok:true });
-  } catch (error) {
-    return unavailable(error?.name==='TimeoutError' ? 'TIMEOUT' : error instanceof SyntaxError ? 'UNEXPECTED-REPLY' : 'UNREACHABLE');
-  }
+  return problem ? unavailable(problem.code, problem.status) : res.status(200).json({ ok:true });
 };

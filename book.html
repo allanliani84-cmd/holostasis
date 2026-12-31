@@ -8,12 +8,13 @@
   <title>Book a Service | Holostasis</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="styles.css?v=wheel1">
-  <link rel="stylesheet" href="account.css?v=1">
+  <link rel="stylesheet" href="account.css?v=manage1">
   <script src="account-nav.js?v=profile1" defer></script>
   <link rel="stylesheet" href="package-booking.css?v=7">
   <script src="quote-model.js?v=time1" defer></script>
   <script src="booking-summary.js?v=4" defer></script>
-  <script src="book.js?v=steps1" defer></script>
+  <script src="booking-tools.js?v=1" defer></script>
+  <script src="book.js?v=account1" defer></script>
 <link rel="stylesheet" href="site-controls.css?v=1">  <link rel="stylesheet" href="theme.css?v=1">
   <script defer src="theme.js?v=1"></script>
 </head>
@@ -88,6 +89,7 @@
           <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
           <label>Your email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
         </div>
+        <p id="booking-filled" class="small" role="status" hidden>Your contact details are filled in from your last booking. Please check they are right.</p>
         <label>Phone number (optional) <input name="phone" type="tel" autocomplete="tel" maxlength="32"></label>
         <label>Street address or meeting point <input name="location" autocomplete="street-address" maxlength="200" required></label>
         <label>Anything Holostasis should know? <textarea name="notes" maxlength="1000" rows="3"></textarea></label>
@@ -112,6 +114,7 @@
           <h2 tabindex="-1">Appointment booked</h2>
           <p id="booking-confirmation"></p>
           <p>Your time is reserved. Holostasis will confirm the service details and total separately.</p>
+          <div id="booking-calendar"></div>
           <p id="booking-account-link" hidden>View this appointment in <a href="account.html">your profile</a>.</p>
         </section>
       </div>
