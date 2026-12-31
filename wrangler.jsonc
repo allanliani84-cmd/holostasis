@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Emails from the forms. This can only ever send to this one address, which must be verified in Cloudflare.
+  "send_email": [{ "name": "EMAIL", "destination_address": "hello@holostasis.co.uk" }],
   "assets": {
     // .assetsignore lists which files are public.
     "directory": ".",
