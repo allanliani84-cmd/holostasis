@@ -2,7 +2,7 @@
   'use strict';
 
   const Q = window.HolostasisQuote;
-  const { node, range, duration, read, write, vehicles, create } = window.HolostasisBooking;
+  const { node, duration, read, write, vehicles, check, chips, stepper, packageCard, create } = window.HolostasisBooking;
   const packages = Q.packages.filter(pack => pack.clean);
   const find = id => Q.packages.find(pack => pack.id === id);
   const root = document.querySelector('#finder');
@@ -55,97 +55,23 @@
     render();
   }
 
-  function check(name, value) {
-    const input = root.querySelector('input[name="'+name+'"][value="'+value+'"]');
-    if (input) input.checked = true;
-  }
-
   function card(pack) {
-    const info = about[pack.id];
-    const plain = Q.estimatePackage(pack.id,{ size:state.vehicle });
-    const el = node('article','','package-card detail-card');
-    const chosen = state.pack === pack;
-    el.classList.toggle('is-chosen',chosen);
-    const facts = node('p','','package-facts');
-    facts.append(node('strong',range(plain),'package-price'),node('span','About '+duration(plain.onSite)));
-    const main = node('ul','','ticks');
-    main.append(...info.main.map(item => node('li',item)));
-    el.append(node('h4',pack.name),facts,node('p',info.suits),main);
-    const more = info.all && info.all.length > info.main.length;
-    if (more) {
-      const full = node('details','');
-      const items = node('ul','','ticks');
-      items.append(...info.all.map(item => node('li',item)));
-      full.append(node('summary','Full list'),items);
-      el.append(full);
-    }
-    if (info.not) el.append(node('p',info.not,'small'));
-    const button = node('button',chosen ? 'Selected' : 'Select','button '+(chosen ? 'primary' : 'ghost'));
-    button.type = 'button';
-    button.dataset.pack = pack.id;
-    button.setAttribute('aria-pressed',String(chosen));
-    button.setAttribute('aria-label',(chosen ? 'Selected: ' : 'Select ')+pack.name);
-    button.addEventListener('click',() => {
-      choose(pack);
-      root.querySelector('[data-pack="'+pack.id+'"]').focus({ preventScroll:true });
+    return packageCard({
+      pack, info:about[pack.id], quote:Q.estimatePackage(pack.id,{ size:state.vehicle }), chosen:state.pack === pack,
+      onChoose() {
+        choose(pack);
+        root.querySelector('[data-pack="'+pack.id+'"]').focus({ preventScroll:true });
+      },
     });
-    el.append(button);
-    return el;
   }
-
-  function chips(name, title, choices) {
-    const group = node('fieldset','','chips');
-    group.append(node('legend',title));
-    for (const [value,label,price] of choices) {
-      const chip = node('label','','chip');
-      const input = node('input');
-      input.type = 'radio';
-      input.name = name;
-      input.value = value;
-      const text = node('span',label);
-      if (price) text.append(node('small',price));
-      chip.append(input,text);
-      group.append(chip);
-    }
-    group.addEventListener('change',event => {
-      state[name] = Number(event.target.value);
-      render();
-    });
-    return group;
-  }
-
-  function stepper(name, title) {
-    const group = node('div','','stepper');
-    const label = node('div');
-    const help = node('small');
-    label.append(node('strong',title),help);
-    const count = node('output','0');
-    const button = (sign, change, word) => {
-      const el = node('button',sign,'button ghost');
-      el.type = 'button';
-      el.setAttribute('aria-label',word+' '+title.toLowerCase());
-      el.addEventListener('click',() => {
-        state[name] = Math.max(0,state[name]+change);
-        render();
-      });
-      return el;
-    };
-    const less = button('−',-1,'Fewer');
-    group.append(label,less,count,button('+',1,'More'));
-    return { group, show(text) {
-      help.textContent = text;
-      count.textContent = state[name];
-      // aria-disabled keeps keyboard focus when the count reaches zero.
-      less.setAttribute('aria-disabled',String(!state[name]));
-    } };
-  }
+  const set = (name, value) => { state[name] = value; render(); };
 
   const photoChips = chips('photos','Photos',[[0,'None'],...['snapshot','portfolio','editorial'].map(find)
-    .map(pack => [pack.photos,pack.photos+' edited photos','+'+Q.money(pack.price)])]);
+    .map(pack => [pack.photos,pack.photos+' edited photos','+'+Q.money(pack.price)])],value => set('photos',Number(value)));
   const filmChips = chips('filming','Filming',[[0,'None'],...['filming-45','filming-90'].map(find)
-    .map(pack => [pack.minutes,'Up to '+pack.minutes+' min','+'+Q.money(pack.price)])]);
-  const reels = stepper('shortReels','Short reels');
-  const longer = stepper('longVideos','Longer videos');
+    .map(pack => [pack.minutes,'Up to '+pack.minutes+' min','+'+Q.money(pack.price)])],value => set('filming',Number(value)));
+  const reels = stepper('Short reels',value => set('shortReels',value));
+  const longer = stepper('Longer videos',value => set('longVideos',value));
   root.querySelector('#extra-media').append(photoChips,filmChips,reels.group,longer.group);
   const pet = root.querySelector('#extra-pet');
   const petInput = pet.querySelector('input');
@@ -164,19 +90,19 @@
     filmChips.hidden = included;
     const short = find('reel');
     const long = find('long-video');
-    reels.show('Up to 30 seconds · '+(included ? Q.money(short.extraPrice)+' each' : Q.money(short.price)+' for the first, then '+Q.money(short.extraPrice)+' each'));
-    longer.show('31–60 seconds · '+(included ? Q.money(long.extraPrice)+' each' : Q.money(long.extraPrice)+' each, or '+Q.money(long.price)+' if it is your first edit'));
+    reels.show(state.shortReels,'Up to 30 seconds · '+(included ? Q.money(short.extraPrice)+' each' : Q.money(short.price)+' for the first, then '+Q.money(short.extraPrice)+' each'));
+    longer.show(state.longVideos,'31–60 seconds · '+(included ? Q.money(long.extraPrice)+' each' : Q.money(long.extraPrice)+' each, or '+Q.money(long.price)+' if it is your first edit'));
     root.querySelector('#extra-help').textContent = included
       ? 'One short reel is already included. Edits added here are extra.'
       : 'Adding an edit without a filming time also adds a 45-minute filming session.';
-    check('photos',state.photos);
-    check('filming',state.filming);
+    check(root,'photos',state.photos);
+    check(root,'filming',state.filming);
   }
 
   function render() {
     const bike = state.vehicle === 'bike';
-    check('vehicle',state.vehicle);
-    check('service',bike ? 'bike' : state.service);
+    check(root,'vehicle',state.vehicle);
+    check(root,'service',bike ? 'bike' : state.service);
     const shown = [state.vehicle,state.service,state.pack?.id].join();
     if (list.dataset.shown !== shown) {
       list.dataset.shown = shown;

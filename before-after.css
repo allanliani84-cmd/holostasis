@@ -1,0 +1,21 @@
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,420px),1fr)); gap: 20px; margin-top: 20px; }
+.compare-card { padding: 14px; }
+.compare-card > * { position: relative; z-index: 1; }
+.compare-card h3 { margin: 14px 0 0; font-family: var(--display); font-size: 1.4rem; font-weight: 400; }
+.compare-card p { margin: .25rem 0 0; color: var(--muted); }
+.compare-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.compare-actions .button,.compare-dialog .button { min-height: 44px; }
+.compare-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: var(--ratio); border-radius: 10px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.compare-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.compare-before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare-handle { position: absolute; inset: 0 auto 0 var(--split); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.compare-handle::before { content: "↔"; position: absolute; top: 50%; left: 50%; display: grid; place-content: center; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%; background: #fff; color: #111; font-size: 1.2rem; box-shadow: 0 2px 12px #0006; }
+.compare-label { position: absolute; top: 10px; left: 10px; padding: .25rem .6rem; border-radius: 999px; background: #080b0ecc; color: #fff; font-size: .8rem; pointer-events: none; }
+.compare-label.is-after { right: 10px; left: auto; }
+/* Keyboard and screen reader control. Dragging is handled by the whole photo. */
+.compare-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.compare-frame:has(.compare-range:focus-visible) { outline: 3px solid var(--steel); outline-offset: 3px; }
+.compare-dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); border: 0; background: #080b0e; }
+.compare-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr); gap: 12px; justify-items: center; align-items: center; }
+.compare-dialog .button { justify-self: end; width: auto; border-color: #ffffff50; background: #19232e; color: #f3f5ef; }
+.compare-dialog .compare-frame { width: min(100%,calc((100dvh - 100px)*var(--ratio))); }
