@@ -10,6 +10,8 @@
   const close = dialog.querySelector('#photo-viewer-close');
   const stage = dialog.querySelector('.photo-viewer-stage');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // The photos to move through: all of them, or only those shown by a gallery filter.
+  let current = links;
   let selected = 0;
   let trigger;
   let touchStart;
@@ -24,8 +26,8 @@
 
   async function show(index, direction = 0) {
     const request = ++requestId;
-    selected = (index + links.length) % links.length;
-    const link = links[selected];
+    selected = (index + current.length) % current.length;
+    const link = current[selected];
     const thumbnail = link.querySelector('img');
     animation?.cancel();
     const preload = new Image();
@@ -43,7 +45,7 @@
     image.src = link.href;
     image.alt = thumbnail.alt;
     image.hidden = false;
-    count.textContent = 'Photo ' + (selected + 1) + ' of ' + links.length;
+    count.textContent = 'Photo ' + (selected + 1) + ' of ' + current.length;
     animation?.cancel();
     await animate([
       { opacity:0,transform:direction ? 'translateX(' + (direction * 48) + 'px)' : 'scale(.96)' },
@@ -52,16 +54,18 @@
     if (request === requestId) animation?.cancel();
   }
 
-  links.forEach((link,index) => {
+  links.forEach(link => {
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       trigger = link;
+      const filtered = link.closest('[data-filter]:not([data-filter="all"])');
+      current = filtered ? links.filter(item => filtered.contains(item) && !item.closest('[hidden]')) : links;
       image.hidden = true;
       count.textContent = 'Loading photo…';
       dialog.showModal();
       document.documentElement.classList.add('photo-viewer-open');
-      show(index);
+      show(current.indexOf(link));
     });
   });
 

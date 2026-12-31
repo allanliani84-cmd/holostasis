@@ -1,4 +1,4 @@
-// Shared by the detailing page and the booking page. Prices and durations come from quote-model.js.
+// Shared by the detailing, photography and booking pages. Prices and durations come from quote-model.js.
 (function () {
   'use strict';
 
@@ -63,6 +63,81 @@
     return list;
   }
 
+  function check(root, name, value) {
+    const input = root.querySelector('input[name="'+name+'"][value="'+value+'"]');
+    if (input) input.checked = true;
+  }
+
+  // A row of single-choice buttons. Each choice is [value, label, optional price].
+  function chips(name, title, choices, onChange) {
+    const group = node('fieldset','','chips');
+    group.append(node('legend',title));
+    for (const [value,label,price] of choices) {
+      const chip = node('label','','chip');
+      const input = node('input');
+      input.type = 'radio';
+      input.name = name;
+      input.value = value;
+      const text = node('span',label);
+      if (price) text.append(node('small',price));
+      chip.append(input,text);
+      group.append(chip);
+    }
+    group.addEventListener('change',event => onChange(event.target.value));
+    return group;
+  }
+
+  function stepper(title, onChange) {
+    const group = node('div','','stepper');
+    const label = node('div');
+    const help = node('small');
+    label.append(node('strong',title),help);
+    const count = node('output','0');
+    let current = 0;
+    const button = (sign, change, word) => {
+      const el = node('button',sign,'button ghost');
+      el.type = 'button';
+      el.setAttribute('aria-label',word+' '+title.toLowerCase());
+      el.addEventListener('click',() => onChange(Math.max(0,current+change)));
+      return el;
+    };
+    const less = button('−',-1,'Fewer');
+    group.append(label,less,count,button('+',1,'More'));
+    return { group, show(value, text) {
+      current = value;
+      help.textContent = text;
+      count.textContent = value;
+      // aria-disabled keeps keyboard focus when the count reaches zero.
+      less.setAttribute('aria-disabled',String(!value));
+    } };
+  }
+
+  function packageCard({ pack, info, quote, chosen, onChoose }) {
+    const el = node('article','','package-card detail-card');
+    el.classList.toggle('is-chosen',chosen);
+    const facts = node('p','','package-facts');
+    facts.append(node('strong',range(quote),'package-price'),node('span','About '+duration(quote.onSite)));
+    const main = node('ul','','ticks');
+    main.append(...info.main.map(item => node('li',item)));
+    el.append(node('h4',pack.name),facts,node('p',info.suits),main);
+    if (info.all && info.all.length > info.main.length) {
+      const full = node('details','');
+      const items = node('ul','','ticks');
+      items.append(...info.all.map(item => node('li',item)));
+      full.append(node('summary','Full list'),items);
+      el.append(full);
+    }
+    if (info.not) el.append(node('p',info.not,'small'));
+    const button = node('button',chosen ? 'Selected' : 'Select','button '+(chosen ? 'primary' : 'ghost'));
+    button.type = 'button';
+    button.dataset.pack = pack.id;
+    button.setAttribute('aria-pressed',String(chosen));
+    button.setAttribute('aria-label',(chosen ? 'Selected: ' : 'Select ')+pack.name);
+    button.addEventListener('click',onChoose);
+    el.append(button);
+    return el;
+  }
+
   // A sidebar on wide screens and a compact bar at the bottom of phones.
   function create(aside) {
     const head = node('div','','summary-head');
@@ -123,5 +198,5 @@
     };
   }
 
-  window.HolostasisBooking = { node, range, duration, read, write, vehicles, vehicleLabel, breakdown, create };
+  window.HolostasisBooking = { node, range, duration, read, write, vehicles, vehicleLabel, breakdown, check, chips, stepper, packageCard, create };
 })();
