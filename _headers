@@ -1,0 +1,3 @@
+# Cloudflare only. Matches what Vercel sends.
+/*
+  Strict-Transport-Security: max-age=63072000

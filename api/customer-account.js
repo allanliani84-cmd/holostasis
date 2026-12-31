@@ -60,8 +60,10 @@ module.exports = async function handler(req, res) {
       },
       body: payload ? JSON.stringify(payload) : undefined,
       signal: AbortSignal.timeout(15000),
-      redirect: 'error',
+      // Refuse redirects below: Cloudflare does not support redirect:'error'.
+      redirect: 'manual',
     });
+    if (response.status >= 300 && response.status < 400) throw Error();
     if (!response.headers.get('content-type')?.includes('application/json')) throw Error();
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.error || 'My Bookings is temporarily unavailable.' });

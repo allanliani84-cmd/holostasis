@@ -1,0 +1,15 @@
+// Cloudflare settings. Vercel ignores this file.
+{
+  "name": "holostasis",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    // .assetsignore lists which files are public.
+    "directory": ".",
+    // Keep addresses such as /book.html exactly as they are.
+    "html_handling": "none",
+    "run_worker_first": ["/api/*"]
+  }
+}
