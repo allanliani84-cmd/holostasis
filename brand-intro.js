@@ -199,6 +199,8 @@ void main(){
    gl.uniform1f(spacing,tier===2?1:tier===1?1.16:1.33);
    gl.drawArrays(gl.POINTS,0,t<1.84?1536:t<2.8?green:counts[tier]);
    if(t>1.1&&t<3)gl.drawArrays(gl.POINTS,59338,1280);
+   // The splash rings again, as a shockwave when the rose bursts open.
+   if(t>4.5&&t<6.4){gl.uniform1f(clock,1.1+t-4.5);gl.drawArrays(gl.POINTS,59338,1280)}
  }
  return {
    ready:()=>!parallel||gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR),
@@ -379,6 +381,17 @@ function ripples(D,out,count,t,ground){
 }
 
 // Playback
+// The drawing above runs on a 7-second story. This plays it in 3.4 seconds, rushing the growth and easing into the bloom.
+const real=[0,.45,.85,1.45,2.3,2.7,3.4],story=[0,1.1,1.8,3.7,5.45,6.05,7];
+const length=real[6],opening=real[5];
+const pace=real.slice(1).map((x,i)=>(story[i+1]-story[i])/(x-real[i]));
+const slope=real.map((x,i)=>i&&i<6?2/(1/pace[i-1]+1/pace[i]):pace[i?5:0]);
+function retime(x){
+ if(x>=length)return 7;
+ let i=0;while(x>=real[i+1])i++;
+ const d=real[i+1]-real[i],f=(x-real[i])/d,g=1-f;
+ return story[i]*g*g*(1+2*f)+slope[i]*d*f*g*g+story[i+1]*f*f*(3-2*f)-slope[i+1]*d*f*f*g;
+}
 const root=document.documentElement;
 const standalone=root.hasAttribute('data-rose-only');
 const home=root.hasAttribute('data-rose-home');
@@ -507,7 +520,7 @@ function start(){
        }
        canvas.style.visibility='visible';
        clearTimeout(deadline);
-       if(!standalone)deadline=setTimeout(finish,7800);
+       if(!standalone)deadline=setTimeout(finish,length*1000+800);
        frame=requestAnimationFrame(tick);
      }catch{finish()}
    }
@@ -539,13 +552,13 @@ function start(){
          if(!standalone)try{sessionStorage.setItem(key,'1')}catch{}
        }
        const elapsed=(now-epoch)/1000;
-       if(!standalone&&elapsed>=7)return finish();
-       const t=standalone?(motion.matches?5.7:elapsed%7):elapsed;
-       if(gl&&elapsed<2.57&&elapsed>.18&&prev){
+       if(!standalone&&elapsed>=length)return finish();
+       const t=standalone&&motion.matches?5.7:retime(elapsed%length);
+       if(gl&&t<2.57&&elapsed>.1&&prev){
          samples++;
          if(now-prev>22)late++;
-         if(samples>=20){
-           if(late>5){
+         if(samples>=12){
+           if(late>3){
              if(resolution>0){resolution--;fit()}
              else if(tier>0)tier--;
            }
@@ -556,10 +569,10 @@ function start(){
        if(!standalone&&t>=1.21&&!painted){
          painted=true;root.classList.add('rose-ready');
        }
-       if(!standalone&&t>=6.05&&!startedReveal){
+       if(!standalone&&elapsed>=opening&&!startedReveal){
          startedReveal=true;
          root.classList.add('rose-reveal');
-         for(const a of entrance){a.play();a.startTime=epoch+6050}
+         for(const a of entrance){a.playbackRate=.95/(length-opening);a.play();a.startTime=epoch+opening*1000}
        }
        renderer.draw(t,tier);
        if(!standalone||!motion.matches)frame=requestAnimationFrame(tick);

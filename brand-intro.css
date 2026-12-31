@@ -3,7 +3,7 @@ html.brand-preparing{scrollbar-gutter:stable}
 html.brand-preparing body::before{scale:1.035;opacity:.001;will-change:scale,opacity}
 html.brand-preparing:is(.rose-reveal,.rose-skip) body::before{
   scale:1;opacity:1;
-  transition:scale .79s .1s cubic-bezier(.2,.64,.24,1),opacity .62s .1s ease;
+  transition:scale .58s .07s cubic-bezier(.2,.64,.24,1),opacity .46s .07s ease;
 }
 html.brand-preparing:not(.rose-ready):not(.rose-skip) body > :is(header,main,footer){
   animation:none;visibility:hidden;
