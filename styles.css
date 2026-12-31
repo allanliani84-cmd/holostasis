@@ -1221,6 +1221,26 @@ h3 {
   font-size: 0.84rem;
 }
 
+[data-form-status]:not(:empty) {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+[data-form-status] .form-actions {
+  margin-top: 12px;
+}
+
+[data-form-status] .button {
+  min-height: 44px;
+}
+
+[data-form-sent] {
+  padding: 8px;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+
 .gallery-section {
   margin-top: 60px;
 }

@@ -10,7 +10,7 @@
     />
     <title>Contact | Holostasis</title>
     <link rel="preload" href="assets/bg-blurred.webp" as="image" />
-    <link rel="stylesheet" href="styles.css?v=wheel1" />
+    <link rel="stylesheet" href="styles.css?v=contact1" />
   <link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=rain2"><script src="brand-intro.js?v=rain2"></script><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="site-controls.css?v=1">  
   <link rel="stylesheet" href="theme.css?v=1">
   <script defer src="theme.js?v=1"></script>
@@ -55,12 +55,12 @@
           <div class="form-grid">
             <label>
               <span>Name</span>
-              <input name="name" type="text" autocomplete="name" required />
+              <input name="name" type="text" autocomplete="name" maxlength="100" required />
             </label>
 
             <label>
               <span>Email</span>
-              <input name="email" type="email" autocomplete="email" required />
+              <input name="email" type="email" autocomplete="email" maxlength="200" required />
             </label>
 
             <div class="field-control" data-required-dropdown>
@@ -110,7 +110,7 @@
 
             <label>
               <span>Timeline</span>
-              <input name="timeline" type="text" placeholder="Example: 1 week, ASAP, flexible" />
+              <input name="timeline" type="text" maxlength="150" placeholder="Example: 1 week, ASAP, flexible" />
             </label>
 
             <div class="field-control">
@@ -139,6 +139,7 @@
             <span>Project Details</span>
             <textarea
               name="details"
+              maxlength="3000"
               rows="6"
               placeholder="Tell me what you need, the style you want, image sizes/platforms, and anything important."
               required
@@ -149,6 +150,7 @@
             <span>Links Or References</span>
             <textarea
               name="references"
+              maxlength="1500"
               rows="3"
               placeholder="Paste any inspiration, social links, files, or examples."
             ></textarea>
@@ -156,11 +158,17 @@
 
           <div class="form-actions">
             <button class="button primary" type="submit">Send Enquiry</button>
-            <a class="button ghost" href="mailto:hello@holostasis.co.uk">Email Directly</a>
+            <a class="button ghost" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hello@holostasis.co.uk&amp;su=Enquiry" target="_blank" rel="noopener">Use Gmail Instead</a>
           </div>
 
-          <p class="form-status" data-form-status aria-live="polite"></p>
+          <label hidden>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <p class="small">I use your details to reply to this enquiry. See the <a href="privacy.html">Privacy Notice</a>.</p>
+          <div class="form-status" data-form-status aria-live="polite"></div>
         </form>
+        <div data-form-sent hidden>
+          <h2 tabindex="-1">Enquiry sent</h2>
+          <p></p>
+        </div>
       </section>
     </main>
 
@@ -171,7 +179,7 @@
       <a href="terms.html">Terms</a>
     </footer>
 
-    <script src="script.js?v=backfix1"></script>
+    <script src="script.js?v=contact1"></script>
   </body>
 </html>
 
