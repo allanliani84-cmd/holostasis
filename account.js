@@ -28,7 +28,100 @@
     return element;
   }
 
-  function renderList(selector, list, empty) {
+  const tools = window.HolostasisBookingTools;
+
+  function link(label, href) {
+    const element = node('a', label, 'button ghost');
+    element.href = href;
+    return element;
+  }
+
+  // Asks Holostasis to move or cancel. The appointment itself only changes once Holostasis confirms it.
+  function changeForm(booking) {
+    const box = node('details', '', 'appointment-change');
+    const form = node('form', '', 'contact-form');
+    const kinds = node('fieldset', '', 'change-kinds');
+    kinds.append(node('legend', 'What would you like to do?'));
+    for (const [value, label] of [['move','Move it'],['cancel','Cancel it']]) {
+      const choice = node('label', '');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'change';
+      input.value = value;
+      input.required = true;
+      choice.append(input, node('span', label));
+      kinds.append(choice);
+    }
+    const question = node('label', 'Message (optional)');
+    const text = document.createElement('textarea');
+    text.name = 'message';
+    text.rows = 3;
+    text.maxLength = 1000;
+    const questionText = question.firstChild;
+    question.append(text);
+    const send = node('button', 'Send request', 'button primary');
+    send.type = 'submit';
+    const result = node('p', '', 'account-small');
+    result.setAttribute('role', 'status');
+    kinds.addEventListener('change', () => {
+      const moving = form.elements.change.value === 'move';
+      questionText.data = moving ? 'Which days or times would suit you?' : 'Message (optional)';
+      text.required = moving;
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (send.disabled) return;
+      send.disabled = true;
+      result.textContent = 'Sending…';
+      const { day, time, service } = booking;
+      const data = { change:form.elements.change.value, message:text.value.trim(), day, time, service };
+      let reply;
+      let answer;
+      try {
+        reply = await fetch('/api/booking-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          signal: AbortSignal.timeout?.(35000),
+        });
+        answer = await reply.json();
+      } catch { /* Handled below as not confirmed. */ }
+      send.disabled = false;
+      if (reply?.ok && answer?.ok) {
+        const sent = node('p', 'Request sent. Your appointment stays as it is until Holostasis replies to confirm the change.', 'appointment-sent');
+        sent.tabIndex = -1;
+        sent.setAttribute('role', 'status');
+        box.replaceWith(sent);
+        sent.focus();
+        return;
+      }
+      if ([400,401,409].includes(reply?.status) && answer?.error) {
+        result.textContent = answer.error;
+        return;
+      }
+      const email = node('a', 'hello@holostasis.co.uk');
+      email.href = 'mailto:hello@holostasis.co.uk?subject=' + encodeURIComponent((data.change === 'move' ? 'Move' : 'Cancel') + ' my booking: ' + service) +
+        '&body=' + encodeURIComponent([service, day + ' at ' + time, data.message].filter(Boolean).join('\n'));
+      result.replaceChildren('We could not confirm that your request was sent. Please email ', email, ' instead.');
+    });
+    form.append(kinds, question, send, result);
+    box.append(node('summary', 'Change or cancel'), form);
+    return box;
+  }
+
+  function customerActions(booking, upcoming) {
+    if (upcoming) return [tools.calendarMenu(booking), changeForm(booking)];
+    const actions = node('div', '', 'appointment-actions');
+    const again = tools.bookAgain(booking);
+    if (again) actions.append(link('Book again', again));
+    // Only a visit that was not cancelled can be reviewed.
+    if (['confirmed','completed'].includes(booking.status)) {
+      actions.append(link('Leave a review', 'index.html?review=' + encodeURIComponent(tools.reviewService(booking)) + '#reviews'));
+    }
+    return actions.childNodes.length ? [actions] : [];
+  }
+
+  function renderList(selector, list, empty, actions) {
     const container = document.querySelector(selector);
     container.replaceChildren();
     if (!list.length) container.append(node('p', empty));
@@ -47,6 +140,7 @@
         card.append(phone);
       }
       if (booking.notes) card.append(node('p', booking.notes));
+      if (actions) card.append(...actions(booking));
       container.append(card);
     }
   }
@@ -96,8 +190,8 @@
       const upcoming = data.bookings.filter(booking => booking.status === 'confirmed' &&
         (isAdmin || booking.day + ' ' + booking.time >= now));
       const past = data.bookings.filter(booking => isAdmin ? booking.status === 'completed' : !upcoming.includes(booking)).reverse();
-      renderList('#upcoming-bookings', upcoming, isAdmin ? 'There are no upcoming customer bookings.' : 'You have no upcoming bookings.');
-      renderList('#past-bookings', past, isAdmin ? 'No completed appointments in the last 30 days.' : 'You have no past bookings.');
+      renderList('#upcoming-bookings', upcoming, isAdmin ? 'There are no upcoming customer bookings.' : 'You have no upcoming bookings.', isAdmin ? null : booking => customerActions(booking, true));
+      renderList('#past-bookings', past, isAdmin ? 'No completed appointments in the last 30 days.' : 'You have no past bookings.', isAdmin ? null : booking => customerActions(booking, false));
       markSession(true);
       status.textContent = 'Welcome, ' + data.customer.name + '.';
       show('bookings', isAdmin);
