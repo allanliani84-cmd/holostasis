@@ -174,7 +174,7 @@
   .booking-summary.is-open .summary-body { display: block; }
   .summary-toggle { min-height: 44px; padding: 0 .5rem; border: 0; background: none; color: var(--text); font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
   /* Leave the screen to the field and keyboard while typing. */
-  .booking-layout:has(:is(input:not([type="radio"],[type="checkbox"]),textarea,select):focus) > .booking-summary { position: static; }
+  .booking-layout > .booking-summary.is-typing { position: static; }
 }
 @keyframes bar-in { from { opacity: 0; translate: 0 12px; } }
 
