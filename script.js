@@ -118,8 +118,10 @@ document.addEventListener("keydown", (event) => {
 
 if (contactForm) {
   const status = contactForm.querySelector("[data-form-status]");
+  const submit = contactForm.querySelector('[type="submit"]');
+  let busy = false;
 
-  contactForm.addEventListener("submit", (event) => {
+  contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!contactForm.reportValidity()) return;
@@ -139,30 +141,65 @@ if (contactForm) {
       return;
     }
 
-    const formData = new FormData(contactForm);
-    const name = formData.get("name") || "Website enquiry";
-    const fields = [
-      ["Name", name],
-      ["Email", formData.get("email")],
-      ["Project type", formData.get("projectType")],
-      ["Budget", formData.get("budget")],
-      ["Timeline", formData.get("timeline")],
-      ["Best contact", formData.get("contactPreference")],
-      ["Project details", formData.get("details")],
-      ["Links or references", formData.get("references")],
-    ];
+    if (busy) return;
+    const data = Object.fromEntries(new FormData(contactForm));
+    busy = true;
+    submit.setAttribute("aria-busy", "true");
+    submit.textContent = "Sending…";
+    status.textContent = "";
+    let response;
+    let result;
+    try {
+      response = await fetch("/api/contact-enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout?.(15000),
+      });
+      result = await response.json();
+    } catch { /* Handled below as not confirmed. */ }
+    busy = false;
+    submit.removeAttribute("aria-busy");
+    submit.textContent = "Send Enquiry";
 
-    const body = fields
-      .map(([label, value]) => `${label}: ${value || "Not provided"}`)
-      .join("\n\n");
-    const subject = encodeURIComponent(`Holostasis project enquiry - ${name}`);
-    const message = encodeURIComponent(body);
-
-    if (status) {
-      status.textContent = "Opening your email app with the project details ready to send.";
+    if (response?.ok && result?.ok) {
+      const sent = document.querySelector("[data-form-sent]");
+      sent.querySelector("p").textContent = `Thank you, ${data.name.trim()}. I will reply to ${data.email.trim()}.`;
+      contactForm.hidden = true;
+      sent.hidden = false;
+      sent.querySelector("h2").focus();
+      return;
+    }
+    if (response?.status === 400 && result?.error) {
+      status.textContent = result.error;
+      contactForm.querySelector(`[name="${result.field}"]:not([type="hidden"])`)?.focus();
+      return;
     }
 
-    window.location.href = `mailto:hello@holostasis.co.uk?subject=${subject}&body=${message}`;
+    // Nothing is lost if sending fails: the same details can go from the visitor's own email instead.
+    const links = document.createElement("span");
+    links.className = "form-actions";
+    const subject = encodeURIComponent(`${data.projectType} enquiry from ${data.name}`);
+    const body = encodeURIComponent([
+      ["Name", data.name], ["Email", data.email], ["Project type", data.projectType], ["Budget", data.budget],
+      ["Timeline", data.timeline], ["Best contact", data.contactPreference], ["Project details", data.details],
+      ["Links or references", data.references],
+    ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join("\n\n").slice(0, 1500));
+    for (const [label, href] of [
+      ["Open in Gmail", `https://mail.google.com/mail/?view=cm&fs=1&to=hello@holostasis.co.uk&su=${subject}&body=${body}`],
+      ["Other email app", `mailto:hello@holostasis.co.uk?subject=${subject}&body=${body}`],
+    ]) {
+      const link = document.createElement("a");
+      link.className = "button ghost";
+      link.textContent = label;
+      link.href = href;
+      if (href.startsWith("https:")) { link.target = "_blank"; link.rel = "noopener"; }
+      links.append(link);
+    }
+    status.replaceChildren(
+      (response?.status === 429 && result?.error ? result.error : "We could not confirm that your enquiry was sent. Your answers are still here.")
+        + " You can email it instead. Press Send once your email opens.",
+      links);
   });
 }
 

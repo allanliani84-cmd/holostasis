@@ -4,7 +4,7 @@ The holostasis Cloudflare Worker has served www.holostasis.co.uk since 31 Decemb
 
 Owner review moderation redirects to the private ChatGPT-authenticated dashboard. Publishing feedback still requires owner approval. The separate holostasis Vercel project has never served the custom domain and has not been configured with the private reviews connection.
 
-Staged production checks: homepage and all four service pages return HTTP 200 with the expected forms; review reading returns JSON; invalid submissions return HTTP 400; public moderation is denied with HTTP 403. Enquiries open email drafts that customers must send. Uber travel remains separately quoted.
+Staged production checks: homepage and all four service pages return HTTP 200 with the expected forms; review reading returns JSON; invalid submissions return HTTP 400; public moderation is denied with HTTP 403. Contact and editing enquiries are emailed to hello@holostasis.co.uk through Resend, using the RESEND_API_KEY secret. Without it, customers are offered a Gmail or email app draft instead. Uber travel remains separately quoted.
 
 ## Cloudflare
 
