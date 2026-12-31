@@ -29,12 +29,12 @@
 /* Service cards: the service leads and the brand name sits above it. */
 #projects .service-card p { position: relative; z-index: 2; margin: 0; padding-inline: clamp(14px,1.1vw,26px); }
 #projects .service-card strong { padding-bottom: 8px; font-size: clamp(1.35rem,1.8vw,2.2rem); }
-.service-text { color: #e0e4e1; font-size: .92rem; line-height: 1.5; }
+.service-text { color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .service-action {
   display: flex;
   align-items: center;
   gap: .5rem;
-  color: #b9cce5;
+  color: var(--steel);
   font: 700 .76rem/1.4 var(--mono);
   text-transform: uppercase;
 }
@@ -44,12 +44,14 @@
 #projects .service-card:active { scale: .985; border-color: var(--steel); }
 #projects .service-card:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; }
 .service-card:is(:focus-visible,:active) .service-action svg { translate: 5px 0; }
+/* The photos are wide, so show them whole above the text at every screen size. */
 @media (min-width: 761px) {
-  #projects .service-card { aspect-ratio: auto; min-height: clamp(300px,27vw,440px); }
-  #projects .service-card::after { background: linear-gradient(transparent 22%,#0008 52%,#000d); }
-}
-@media (min-width: 761px) and (max-width: 1000px) {
-  #projects .service-card:last-child { grid-column: 1/-1; }
+  #projects .project-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #projects .service-card { justify-content: flex-start; aspect-ratio: auto; min-height: 0; }
+  #projects .service-card::after { display: none; }
+  #projects .service-card img { position: relative; inset: auto; height: auto; aspect-ratio: 16/9; filter: none; transform: none; }
+  #projects .service-card span { padding-top: clamp(14px,1.4vw,24px); }
+  #projects .service-card .service-action { margin-top: auto; }
 }
 @media (hover: hover) and (pointer: fine) {
   .service-card:hover .service-action svg { translate: 5px 0; }
@@ -68,14 +70,12 @@
 }
 @media (max-width: 760px) {
   #projects .service-card { height: auto; grid-template: auto / minmax(0,1fr); }
-  /* The photos are wide, so show them whole above the text. */
   #projects .service-card img { grid-row: auto; height: auto; aspect-ratio: 16/9; }
   #projects .service-card :is(span,strong) { grid-column: 1; grid-row: auto; padding-inline: 14px; }
   #projects .service-card span { padding-top: 14px; }
   #projects .service-card strong { padding-bottom: 6px; font-size: 1.25rem; }
   #projects .service-card p { padding-inline: 14px; }
-  .service-text { color: var(--muted); font-size: .88rem; }
-  .service-action { color: var(--steel); }
+  .service-text { font-size: .88rem; }
   #projects .service-card .service-action { padding-block: 8px 14px; }
 }
 
@@ -146,8 +146,9 @@
   .home-contact .button { width: 100%; }
 }
 
-/* On phones, each featured photo keeps its own shape, so none of it is cut off. */
+/* Each featured photo keeps its own shape, so none of it is cut off. */
+.carousel-slide, .carousel-slide.portrait-slide { flex: 0 0 auto; }
+.carousel-slide img { width: auto; max-width: none; }
 @media (max-width: 760px) {
-  .carousel-slide, .carousel-slide.portrait-slide { flex: 0 0 auto; height: min(50vw,300px); }
-  .carousel-slide img { width: auto; max-width: none; }
+  .carousel-slide { height: min(50vw,300px); }
 }

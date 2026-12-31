@@ -67,8 +67,10 @@ h1,h2,h3,.brand,.home-brand:hover,.home-brand:focus-visible,.button.ghost,.custo
 .custom-select-menu,select option,.photo-viewer,.photo-viewer::backdrop { background:var(--panel-strong); color:var(--text) }
 .custom-select-option.is-selected { background:var(--green-soft) }
 @media(min-width:761px) {
-  .project-card { --muted:#e0e4e1; --green:#b9cce5 }
+  .project-card:not(.service-card) { --muted:#e0e4e1; --green:#b9cce5 }
 }
+#projects .service-card { background:var(--panel-strong); color:var(--text); box-shadow:var(--edge) }
+#projects .service-card span { color:var(--muted) }
 @media(max-width:760px) {
   #projects .project-card,.service-shortcuts .project-card { background:var(--panel-strong); color:var(--text); box-shadow:var(--edge) }
   :is(#projects,.service-shortcuts) .project-card span { color:var(--muted) }
