@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en-GB"><head>
-  <script>try{if(localStorage.getItem('holostasis.theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Vehicle detailing, automotive photography and videography by Holostasis. Find a package, estimate your service and enquire."><title>Auto Clean | Holostasis</title><link rel="preload" href="assets/bg-blurred.webp" as="image"><link rel="stylesheet" href="styles.css?v=wheel1"><link rel="stylesheet" href="automotive.css?v=phone3"><link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=rain2"><script src="brand-intro.js?v=rain2"></script><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="package-booking.css?v=1"><link rel="stylesheet" href="site-controls.css?v=1"><link rel="stylesheet" href="photo-viewer.css?v=3">  
+  <script>try{if(localStorage.getItem('holostasis.theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Vehicle detailing, automotive photography and videography by Holostasis. Find a package, estimate your service and enquire."><title>Auto Clean | Holostasis</title><link rel="preload" href="assets/bg-blurred.webp" as="image"><link rel="stylesheet" href="styles.css?v=wheel1"><link rel="stylesheet" href="automotive.css?v=phone3"><link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=rain2"><script src="brand-intro.js?v=rain2"></script><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="package-booking.css?v=6"><link rel="stylesheet" href="site-controls.css?v=1"><link rel="stylesheet" href="photo-viewer.css?v=3">  
   <link rel="stylesheet" href="theme.css?v=1">
   <script defer src="theme.js?v=1"></script>
 </head><body><div class="brand-intro" aria-hidden="true"></div>
@@ -25,44 +25,54 @@
     </header><main class="project-main automotive-page">
 
 <section class="project-detail-hero glass is-visible" data-reveal><div class="project-detail-copy"><a class="back-link" href="index.html#projects">Back home</a><p class="eyebrow">Detail. Capture. Showcase.</p><h1>Clean lines.<br>Lasting impressions.</h1><p>Choose a clean for the inside, the outside or both. Add photos or video if you want them.</p><div class="bio-actions"><a class="button primary" href="#finder">View Detailing Packages</a><a class="button ghost" href="wheel-wonders.html">See My Work</a></div></div><div class="project-detail-media"><a class="gallery-photo" href="assets/detailing-page-top.jpg" data-gallery-photo aria-label="View photo · Purple Lamborghini and green SUV with gleaming paintwork"><img src="assets/detailing-page-top.jpg" alt="Purple Lamborghini and green SUV with gleaming paintwork" fetchpriority="high" /></a></div></section>
-<section id="finder" class="auto-section auto-catalogue package-section glass" data-package-type="detail">
-      <h2>Choose a detailing package</h2>
-      <p>Pick the clean you want. Add vehicle details and any extras before choosing a time.</p>
-      <div class="package-grid" id="package-list"></div>
-      <h3>Motorbike detailing</h3>
-      <div class="package-grid" id="package-bike-list"></div>
+<section id="finder" class="auto-section booking-layout" aria-labelledby="finder-title">
+    <div class="booking-main glass">
+      <ol class="booking-steps" aria-label="Booking steps">
+        <li aria-current="step"><span>Your service</span></li>
+        <li><span>Location and time</span></li>
+        <li><span>Your details</span></li>
+      </ol>
+      <h2 id="finder-title">Choose your detailing</h2>
 
-      <details id="package-bundles">
-        <summary>Detailing and content bundles</summary>
-        <div class="package-grid" id="package-bundle-list"></div>
-      </details>
-      <form id="package-options" class="contact-form package-options" hidden>
-        <h3 id="package-choice" tabindex="-1"></h3>
-
-        <div class="form-grid">
-          <label id="package-vehicle-size">Vehicle size<select name="size"><option value="small">Small / standard car</option><option value="medium">Medium / estate</option><option value="large">Large / SUV / 7-seater</option></select></label>
-          <label id="package-pet-hair" class="auto-check" hidden><input type="checkbox" name="petHair"> Pet hair removal</label>
+      <fieldset class="config-step">
+        <legend>Your vehicle</legend>
+        <div id="vehicle-cards" class="vehicle-cards">
+<label class="vehicle-card"><input type="radio" name="vehicle" value="small" checked><svg viewBox="0 0 120 52" aria-hidden="true"><path d="M27 40h-5q-3 0-3-4v-9q0-3 2-5l9-10q3-3 8-3h17q6 0 10 4l11 11 17 3q8 2 9 9v2q0 2-3 2h-7M44 40h32"/><path d="M29 24l8-8q1-1 4-1h9v9zM55 15h1q4 0 6 2l7 7H55z"/><circle cx="35" cy="40" r="7.5"/><circle cx="84" cy="40" r="7.5"/></svg><span>Small / standard car</span></label>
+<label class="vehicle-card"><input type="radio" name="vehicle" value="medium"><svg viewBox="0 0 120 52" aria-hidden="true"><path d="M19 40h-8q-3 0-3-4V25q0-3 2-6l4-7q2-3 7-3h37q6 0 10 4l11 9 21 3q11 2 12 9v3q0 3-3 3h-10M39 40h42"/><path d="M15 22l4-7q1-2 4-2h9v9zM38 13h13v9H38zM57 13h2q4 0 6 2l8 7H57z"/><circle cx="29" cy="40" r="7.5"/><circle cx="91" cy="40" r="7.5"/></svg><span>Medium / estate</span></label>
+<label class="vehicle-card"><input type="radio" name="vehicle" value="large"><svg viewBox="0 0 120 52" aria-hidden="true"><path d="M18 40h-7q-3 0-3-4V13q0-7 7-7h47q6 0 9 4l9 11 22 3q10 2 10 10v3q0 3-3 3h-8M40 40h40M22 3h36"/><path d="M14 21v-8q0-3 3-3h13v11zM36 10h13v11H36zM55 10h6q3 0 5 3l6 8H55z"/><circle cx="29" cy="40" r="8.5"/><circle cx="91" cy="40" r="8.5"/></svg><span>Large / SUV / 7-seater</span></label>
+<label class="vehicle-card"><input type="radio" name="vehicle" value="bike"><svg viewBox="0 0 120 52" aria-hidden="true"><circle cx="29" cy="37" r="11"/><circle cx="91" cy="37" r="11"/><path d="M29 37l19-8h16l11-14M91 37L77 13M69 12h9M31 21q9-1 14 3h12q3-9 13-8l8 1 3 9M48 29l5 11h15l6-15"/></svg><span>Motorbike</span></label>
         </div>
-        <p id="package-pet-included" class="small" hidden>Pet hair removal is included in this package.</p>
-        <details id="package-addons">
-          <summary>Photo and video add-ons (optional)</summary>
-          <div class="package-extra-fields">
-            <p id="package-addon-help" class="small" hidden></p>
+      </fieldset>
 
-            <div class="form-grid">
-              <label id="package-photo-field">Photo add-on<select name="photos"><option value="0">No photos</option><option value="5">5 edited photos</option><option value="12">12 edited photos</option><option value="20">20 edited photos</option></select></label>
-              <label id="package-film-field">Filming time<select name="filming"><option value="0">No extra filming</option><option value="45">Up to 45 minutes</option><option value="90">Up to 90 minutes</option></select></label>
-            </div>
-            <div class="form-grid">
-              <label>Short reels (up to 30 seconds)<input type="number" name="shortReels" value="0" min="0" step="1" inputmode="numeric"></label>
-              <label>Longer edits (31–60 seconds)<input type="number" name="longVideos" value="0" min="0" step="1" inputmode="numeric"></label>
-            </div>
-          </div>
-        </details>
-        <p id="package-estimate" class="package-estimate" aria-live="polite"></p>
-        <p class="small">The price excludes travel. Holostasis will confirm the total and any extra time for add-ons.</p>
-        <button class="button primary" type="submit">See available dates</button>
-      </form>
+      <fieldset class="config-step">
+        <legend>What needs cleaning?</legend>
+        <div id="service-chips" class="chips">
+<label class="chip"><input type="radio" name="service" value="exterior" checked><span>Exterior</span></label>
+<label class="chip"><input type="radio" name="service" value="interior"><span>Interior</span></label>
+<label class="chip"><input type="radio" name="service" value="both"><span>Full vehicle</span></label>
+<label class="chip"><input type="radio" name="service" value="bike"><span>Motorbike</span></label>
+        </div>
+      </fieldset>
+
+      <h3 class="config-heading">Packages</h3>
+      <div class="package-grid" id="package-list"></div>
+      <details class="package-compare">
+        <summary>Compare car packages</summary>
+        <div class="compare-scroll" tabindex="0" role="region" aria-label="Car package comparison">
+          <table>
+            <thead><tr><th scope="col">Package</th><th scope="col">From</th><th scope="col">Time from</th><th scope="col">Outside</th><th scope="col">Inside</th><th scope="col">Pet hair</th><th scope="col">Photos</th></tr></thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <section id="extras" class="config-step" aria-labelledby="extras-title" hidden>
+        <h3 id="extras-title" class="config-heading">Extras (optional)</h3>
+        <label id="extra-pet" class="chip chip-wide" hidden><input type="checkbox"><span>Pet hair removal<small>+£15–£40</small></span></label>
+        <p id="extra-pet-included" class="small" hidden>Pet hair removal is included in this package.</p>
+        <div id="extra-media" class="extra-media"></div>
+        <p id="extra-help" class="small"></p>
+      </section>
       <details class="package-help">
         <summary>Help me choose</summary>
         <form id="package-survey" class="contact-form package-extra-fields">
@@ -70,17 +80,19 @@
           <label>What kind of clean?<select name="condition"><option value="normal">A regular refresh</option><option value="heavy">A deeper clean</option></select></label>
           <button class="button ghost" type="submit">Suggest a package</button>
         </form>
-        <p id="package-recommendation" role="status"></p>
+        <div id="package-recommendation" role="status"></div>
       </details>
       <details>
         <summary>Specialist cleaning options</summary>
         <p>Extraction is £25–£50 when available. Decontamination is £40–£70 after assessment. Exceptional soiling is quoted separately. Contact Holostasis to check availability.</p>
       </details>
+    </div>
+    <aside id="booking-summary" class="booking-summary glass" aria-label="Your booking" hidden></aside>
 </section>
 <section class="project-more glass service-shortcuts is-visible" aria-label="Other services"><div class="section-heading"><p class="eyebrow">More Services</p><h2>Explore More Services</h2></div><div class="project-grid"><a class="project-card" href="wheel-wonders.html" data-tilt><img src="assets/project-4-wheel-wonders.webp" alt="Automotive photography by Holostasis" loading="lazy"><span>Car &amp; Bike Photography</span><strong>Wheel Wonders</strong></a>
 <a class="project-card" href="visual-layouts.html" data-tilt><img src="assets/project-visual-layouts.webp" alt="Creative photo and video editing by Holostasis" loading="lazy"><span>Photo / Video / Edits</span><strong>Visual Layouts</strong></a>
 </div></section>
-</main><footer class="site-footer"><span>Holostasis.co.uk</span><span>Detailing · Photography · Videography</span></footer><script src="script.js?v=backfix1"></script><script src="quote-model.js?v=bike1"></script><script src="packages.js?v=vehicle2"></script>    <dialog id="photo-viewer" class="photo-viewer" aria-label="Photo viewer">
+</main><footer class="site-footer"><span>Holostasis.co.uk</span><span>Detailing · Photography · Videography</span></footer><script src="script.js?v=backfix1"></script><script src="quote-model.js?v=time1"></script><script src="booking-summary.js?v=3"></script><script src="detailing.js?v=1"></script>    <dialog id="photo-viewer" class="photo-viewer" aria-label="Photo viewer">
       <div class="photo-viewer-toolbar">
         <p id="photo-viewer-count" aria-live="polite"></p>
         <button type="button" id="photo-viewer-close" autofocus>Close</button>

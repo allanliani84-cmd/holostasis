@@ -71,3 +71,20 @@ test('redirects are never followed and other websites cannot book', async () => 
   assert.equal(blocked.code, 403);
   assert.equal(blocked.calls.length, 0);
 });
+
+test('a booking carries a description built from the price list, not from the browser', async () => {
+  const booking = { action:'book', package:'full', size:'medium', photos:'5', price:1, estimate:'£1', notes:'Gate code needed', id:'slot', key:'key' };
+  const result = await call({ upstream:json({ ok:true }), body:booking });
+  const sent = JSON.parse(result.calls[0][1].body);
+  assert.equal(sent.notes, 'Vehicle: medium\nSnapshot\nMedium vehicle allowance\nWebsite estimate: £130, travel not included\nGate code needed');
+  assert.equal(sent.price, undefined);
+  assert.equal(sent.package, undefined);
+});
+
+test('unknown packages and invalid extras are refused before the booking service', async () => {
+  for (const change of [{ package:'free-valet' }, { shortReels:-1 }]) {
+    const result = await call({ upstream:json({}), body:{ ...availability, ...change } });
+    assert.equal(result.code, 400);
+    assert.equal(result.calls.length, 0);
+  }
+});

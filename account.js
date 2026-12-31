@@ -129,6 +129,8 @@
       if (payload.action === 'signup') signup.reset();
       if (payload.action === 'sign-out') {
         markSession(false);
+        try { sessionStorage.removeItem('holostasis-booking-draft'); }
+        catch { /* Nothing was stored. */ }
         document.querySelector('#upcoming-bookings').replaceChildren();
         document.querySelector('#past-bookings').replaceChildren();
       }

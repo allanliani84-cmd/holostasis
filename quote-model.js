@@ -1,32 +1,34 @@
 (function (root) {
   'use strict';
 
+  // onSite is the appointment length in minutes used by the private booking service.
+  // The calendar stays authoritative; check these against it if its durations change.
   const cleaningPackages = [
-    {id:'exterior',name:'Exterior Maintenance',price:30,clean:'exterior',depth:1,scope:'Pre-wash, hand wash, wheels, exterior glass, towel dry and tyre dressing.'},
-    {id:'exterior-deep',name:'Enhanced Exterior',price:50,clean:'exterior',depth:2,scope:'Exterior Maintenance plus extra attention to wheels and trim, with spray protection.'},
-    {id:'interior',name:'Interior Refresh',price:35,clean:'interior',depth:1,scope:'Vacuum, mats, dashboard and plastics wipe-down, and interior glass.'},
-    {id:'interior-deep',name:'Interior Detail',price:60,clean:'interior',depth:2,includesPetHair:true,scope:'Interior Refresh plus more thorough vacuuming and cleaning around vents, seams and crevices. Pet hair removal is included. Extraction is separate.'},
-    {id:'mini',name:'Mini Valet',price:45,clean:'both',depth:1,scope:'Exterior Maintenance plus Interior Refresh. Allow approximately 1.5–2 hours on site.'},
-    {id:'full',name:'Full Valet',price:80,clean:'both',depth:2,includesPetHair:true,scope:'Enhanced Exterior plus Interior Detail, including pet hair removal. Extraction and decontamination are separate.'}
+    {id:'exterior',onSite:60,name:'Exterior Maintenance',price:30,clean:'exterior',depth:1,scope:'Pre-wash, hand wash, wheels, exterior glass, towel dry and tyre dressing.'},
+    {id:'exterior-deep',onSite:90,name:'Enhanced Exterior',price:50,clean:'exterior',depth:2,scope:'Exterior Maintenance plus extra attention to wheels and trim, with spray protection.'},
+    {id:'interior',onSite:60,name:'Interior Refresh',price:35,clean:'interior',depth:1,scope:'Vacuum, mats, dashboard and plastics wipe-down, and interior glass.'},
+    {id:'interior-deep',onSite:120,name:'Interior Detail',price:60,clean:'interior',depth:2,includesPetHair:true,scope:'Interior Refresh plus more thorough vacuuming and cleaning around vents, seams and crevices. Pet hair removal is included. Extraction is separate.'},
+    {id:'mini',onSite:120,name:'Mini Valet',price:45,clean:'both',depth:1,scope:'Exterior Maintenance plus Interior Refresh. Allow approximately 1.5–2 hours on site.'},
+    {id:'full',onSite:180,name:'Full Valet',price:80,clean:'both',depth:2,includesPetHair:true,scope:'Enhanced Exterior plus Interior Detail, including pet hair removal. Extraction and decontamination are separate.'}
   ];
   const motorbikeDetail = {
-    id:'motorbike-detail',name:'Motorbike Clean',price:35,clean:'bike',
+    id:'motorbike-detail',onSite:60,name:'Motorbike Clean',price:35,clean:'bike',
     scope:'A gentle hand wash for the tank, fairings and accessible bodywork, wheel and mudguard cleaning, windscreen wipe and hand drying. Allow about 1 hour. Chain cleaning and lubrication are excluded.'
   };
   const photography = [
-    {id:'snapshot',name:'Snapshot',price:40,photos:5,scope:'5 edited photos, up to 30 minutes, one location.'},
-    {id:'portfolio',name:'Portfolio',price:65,photos:12,scope:'12 edited photos, up to 60 minutes, one location.'},
-    {id:'editorial',name:'Editorial',price:105,photos:20,scope:'20 edited photos, up to 2 hours, up to two nearby locations.'}
+    {id:'snapshot',onSite:30,name:'Snapshot',price:40,photos:5,scope:'5 edited photos, up to 30 minutes, one location.'},
+    {id:'portfolio',onSite:60,name:'Portfolio',price:65,photos:12,scope:'12 edited photos, up to 60 minutes, one location.'},
+    {id:'editorial',onSite:120,name:'Editorial',price:105,photos:20,scope:'20 edited photos, up to 2 hours, up to two nearby locations.'}
   ];
   const filmingSessions = [
-    {id:'filming-45',name:'Filming Session (up to 45 min)',price:40,minutes:45,scope:'One stationary vehicle. Add edited videos separately.'},
-    {id:'filming-90',name:'Filming Session (up to 90 min)',price:60,minutes:90,scope:'One stationary vehicle. Add edited videos separately.'}
+    {id:'filming-45',onSite:45,name:'Filming Session (up to 45 min)',price:40,minutes:45,scope:'One stationary vehicle. Add edited videos separately.'},
+    {id:'filming-90',onSite:90,name:'Filming Session (up to 90 min)',price:60,minutes:90,scope:'One stationary vehicle. Add edited videos separately.'}
   ];
   const shortEdit = {id:'reel',name:'Short Reel',price:20,extraPrice:10,scope:'Vertical edit up to 30 seconds. One round of minor changes included.'};
   const longEdit = {id:'long-video',name:'Longer Video',price:40,extraPrice:20,scope:'31–60 seconds. One round of minor changes included.'};
-  const photoReel = {id:'photo-reel',name:'Photo + Reel',price:90,photos:5,scope:'5 edited photos and one short reel, with up to an hour on location. Extra edits can be added.'};
-  const cleanCapture = {id:'clean-capture',name:'Clean Capture',price:80,clean:'both',depth:1,photos:5,scope:'Mini Valet and 5 edited photos.'};
-  const signature = {id:'signature',name:'Signature Showcase',price:195,clean:'both',depth:2,includesPetHair:true,photos:10,scope:'Full Valet, 10 edited photos and one short reel. Extra edits can be added.'};
+  const photoReel = {id:'photo-reel',onSite:60,name:'Photo + Reel',price:90,photos:5,scope:'5 edited photos and one short reel, with up to an hour on location. Extra edits can be added.'};
+  const cleanCapture = {id:'clean-capture',onSite:150,name:'Clean Capture',price:80,clean:'both',depth:1,photos:5,scope:'Mini Valet and 5 edited photos.'};
+  const signature = {id:'signature',onSite:240,name:'Signature Showcase',price:195,clean:'both',depth:2,includesPetHair:true,photos:10,scope:'Full Valet, 10 edited photos and one short reel. Extra edits can be added.'};
   const packages = [...cleaningPackages, motorbikeDetail, ...photography, ...filmingSessions, shortEdit, longEdit, photoReel, cleanCapture, signature];
 
   const money = value => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(value);
@@ -53,9 +55,9 @@
 
   function vehicleLines(clean, size, petHair, includesPetHair) {
     const lines = [];
-    if (clean && clean !== 'none' && size === 'medium') lines.push({label:'Medium vehicle allowance',min:10,max:10});
-    if (clean && clean !== 'none' && size === 'large') lines.push({label:'Large vehicle allowance',min:10,max:25});
-    if ((clean === 'interior' || clean === 'both') && petHair && !includesPetHair) lines.push({label:'Pet hair removal',min:15,max:40});
+    if (clean && clean !== 'none' && size === 'medium') lines.push({label:'Medium vehicle allowance',min:10,max:10,onSite:15});
+    if (clean && clean !== 'none' && size === 'large') lines.push({label:'Large vehicle allowance',min:10,max:25,onSite:30});
+    if ((clean === 'interior' || clean === 'both') && petHair && !includesPetHair) lines.push({label:'Pet hair removal',min:15,max:40,onSite:30});
     return lines;
   }
 
@@ -77,10 +79,11 @@
       ? filmingSessions.find(p => p.minutes === (filmingMinutes || 45)) : null;
     const edits = canAddVideo ? videoEdits(shortReels,longVideos,includesReel) : [];
     const lines = [pack,photo,filming,...edits].filter(Boolean)
-      .map(p => ({label:p.name,min:p.price,max:p.price}));
+      .map(p => ({label:p.name,min:p.price,max:p.price,onSite:p.onSite}));
     if (pack.clean !== 'bike') lines.push(...vehicleLines(pack.clean,size,input.petHair,pack.includesPetHair));
     return {
       pack, lines,
+      onSite:lines.reduce((total,line) => total+(line.onSite || 0),0),
       min:lines.reduce((total,line) => total+line.min,0),
       max:lines.reduce((total,line) => total+line.max,0),
     };
