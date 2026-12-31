@@ -67,11 +67,13 @@
   .service-card:hover::before { opacity: 1; }
 }
 @media (max-width: 760px) {
-  #projects .service-card { height: auto; grid-template: auto auto auto auto / 104px minmax(0,1fr); }
-  #projects .service-card img { grid-row: 1/5; position: absolute; width: 104px; }
+  #projects .service-card { height: auto; grid-template: auto / minmax(0,1fr); }
+  /* The photos are wide, so show them whole above the text. */
+  #projects .service-card img { grid-row: auto; height: auto; aspect-ratio: 16/9; }
+  #projects .service-card :is(span,strong) { grid-column: 1; grid-row: auto; padding-inline: 14px; }
   #projects .service-card span { padding-top: 14px; }
   #projects .service-card strong { padding-bottom: 6px; font-size: 1.25rem; }
-  #projects .service-card p { grid-column: 2; padding-inline: 12px; }
+  #projects .service-card p { padding-inline: 14px; }
   .service-text { color: var(--muted); font-size: .88rem; }
   .service-action { color: var(--steel); }
   #projects .service-card .service-action { padding-block: 8px 14px; }
