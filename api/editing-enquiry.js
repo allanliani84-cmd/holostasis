@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
     return fail(429, 'You have sent several enquiries in the last hour.');
   }
 
-  const problem = await send({
+  const problem = await send(req.sendEmail, {
     replyTo: email,
     subject: type[0]+' enquiry from '+name,
     text: [

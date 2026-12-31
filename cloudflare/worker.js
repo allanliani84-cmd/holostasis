@@ -14,7 +14,7 @@ function load(name) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const handler = url.pathname.startsWith('/api/') ? load(url.pathname.slice(5)) : null;
     if (!handler) return new Response('Page not found', { status:404 });
@@ -43,6 +43,7 @@ export default {
         headers,
         query: Object.fromEntries(url.searchParams),
         body: ['GET','HEAD'].includes(request.method) ? undefined : await request.text(),
+        sendEmail: env.EMAIL && (message => env.EMAIL.send(message)),
       }, res);
     } catch (error) {
       // Log the kind of failure only: the message could hold a customer's details.

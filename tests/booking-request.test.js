@@ -12,29 +12,29 @@ async function call({ body = ask, bookings = [booking], customer = { name:'Sam',
   const real = [globalThis.fetch, console.error];
   const calls = [];
   const logs = [];
+  const sent = [];
+  const sendEmail = async message => { sent.push(message); return email ? email() : { messageId:'1' }; };
   process.env.HOLOSTASIS_REVIEWS_TOKEN = 'site-token';
-  process.env.RESEND_API_KEY = 'email-key';
   globalThis.fetch = async (url, options) => {
     calls.push({ url, ...options });
-    if (url.includes('resend')) return email ? email() : Response.json({ id:'1' });
     return account ? account() : Response.json({ customer, bookings });
   };
   console.error = (...args) => logs.push(args.join(' '));
   const res = { setHeader() {}, status(code) { this.code = code; return this; }, json(value) { this.body = value; return this; } };
-  try { await handler({ method:'POST', body, headers:{ host:'site.test', origin, cookie:'x=1; __Host-holostasis_account='+session } }, res); }
+  try { await handler({ method:'POST', body, sendEmail, headers:{ host:'site.test', origin, cookie:'x=1; __Host-holostasis_account='+session } }, res); }
   finally { [globalThis.fetch, console.error] = real; }
-  return { code:res.code, body:res.body, logs:logs.join('\n'), sent:calls.filter(item => item.url.includes('resend')), calls };
+  return { code:res.code, body:res.body, logs:logs.join('\n'), sent, calls };
 }
 
 test('a request is checked with the customer\'s own session, then emailed', async () => {
   const result = await call();
   assert.equal(result.code, 200);
   assert.match(result.calls[0].headers['X-Holostasis-Session'], /^[0-9a-f]{64}$/);
-  const mail = JSON.parse(result.sent[0].body);
+  const mail = result.sent[0];
   assert.equal(mail.subject, 'Move request: Mini Valet, 2099-01-05 10:00');
-  assert.equal(mail.reply_to, 'sam@example.com');
+  assert.equal(mail.replyTo, 'sam@example.com');
   assert.match(mail.text, /Any Friday/);
-  assert.equal(result.calls.length, 2);
+  assert.equal(result.calls.length, 1);
   assert.ok(!JSON.stringify(result.sent).includes('site-token'));
 });
 
@@ -65,7 +65,7 @@ test('signed-out, cross-site, owner and invalid requests are refused', async () 
 test('failures never look like success and logs hold no personal details', async () => {
   for (const options of [
     { account:() => Response.json({}, { status:503 }) }, { account:() => new Response('<html>') }, { account:() => { throw Error(); } },
-    { email:() => Response.json({}, { status:500 }) }, { email:() => Response.json({}) },
+    { email:() => { throw Object.assign(Error('sam@example.com'), { code:'E_DELIVERY_FAILED' }); } }, { email:() => ({}) },
   ]) {
     const result = await call(options);
     assert.equal(result.code, 503);

@@ -57,7 +57,7 @@ module.exports = async function handler(req, res) {
 
   const { name, email } = account.customer;
   const verb = data.change === 'move' ? 'Move' : 'Cancel';
-  const problem = await send({
+  const problem = await send(req.sendEmail, {
     replyTo: email,
     subject: verb + ' request: ' + booking.service + ', ' + booking.day + ' ' + booking.time,
     text: [

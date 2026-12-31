@@ -7,14 +7,11 @@ const handler = require('../api/contact-enquiry.js');
 const enquiry = { name:'Test Person', email:'test@example.com', projectType:'Photography', details:'A shoot for my car.' };
 let client = 0;
 
-async function call({ body = enquiry, key = 'test-key', upstream = () => Response.json({ id:'abc' }), method = 'POST', origin = 'https://site.test', ip = 'client-'+client++ } = {}) {
-  const realFetch = globalThis.fetch;
+async function call({ body = enquiry, hosted = true, upstream = () => ({ messageId:'abc' }), method = 'POST', origin = 'https://site.test', ip = 'client-'+client++ } = {}) {
   const realError = console.error;
   const logs = [];
   const calls = [];
-  if (key) process.env.RESEND_API_KEY = key;
-  else delete process.env.RESEND_API_KEY;
-  globalThis.fetch = async (url, options) => { calls.push(JSON.parse(options.body)); return upstream(); };
+  const sendEmail = async message => { calls.push(message); return upstream(); };
   console.error = (...args) => logs.push(args.join(' '));
   const res = {
     setHeader() {},
@@ -22,9 +19,8 @@ async function call({ body = enquiry, key = 'test-key', upstream = () => Respons
     json(value) { this.body = value; return this; },
   };
   try {
-    await handler({ method, body, headers:{ host:'site.test', origin, 'x-vercel-forwarded-for':ip } }, res);
+    await handler({ method, body, sendEmail:hosted ? sendEmail : undefined, headers:{ host:'site.test', origin, 'x-vercel-forwarded-for':ip } }, res);
   } finally {
-    globalThis.fetch = realFetch;
     console.error = realError;
   }
   return { code:res.code, body:res.body, logs:logs.join('\n'), calls };
@@ -33,8 +29,8 @@ async function call({ body = enquiry, key = 'test-key', upstream = () => Respons
 test('an enquiry is emailed to Holostasis with the customer as the reply address', async () => {
   const { code, calls } = await call({ body:{ ...enquiry, budget:'GBP 100-250', extra:'ignored' } });
   assert.equal(code, 200);
-  assert.deepEqual(calls[0].to, ['hello@holostasis.co.uk']);
-  assert.equal(calls[0].reply_to, 'test@example.com');
+  assert.deepEqual(calls[0].to, 'hello@holostasis.co.uk');
+  assert.equal(calls[0].replyTo, 'test@example.com');
   assert.equal(calls[0].subject, 'Photography enquiry from Test Person');
   assert.match(calls[0].text, /Budget: GBP 100-250[\s\S]*A shoot for my car\./);
   assert.doesNotMatch(calls[0].text, /ignored|Timeline/);
@@ -66,7 +62,7 @@ test('other websites, other methods and spam are not sent', async () => {
 });
 
 test('a failure is never reported as sent, and logs hold no personal details', async () => {
-  for (const [options, code] of [[{ key:'' },'NOT-CONFIGURED'],[{ upstream:() => Response.json({}, { status:403 }) },'ACCESS-REFUSED'],[{ upstream:() => Response.json({}) },'UNEXPECTED-REPLY'],[{ upstream:() => { throw new Error('test@example.com'); } },'UNREACHABLE']]) {
+  for (const [options, code] of [[{ hosted:false },'NOT-CONFIGURED'],[{ upstream:() => { throw Object.assign(new Error('test@example.com'), { code:'E_SENDER_NOT_VERIFIED' }); } },'E_SENDER_NOT_VERIFIED'],[{ upstream:() => ({}) },'UNEXPECTED-REPLY'],[{ upstream:() => { throw new Error('test@example.com'); } },'SERVICE-ERROR']]) {
     const result = await call(options);
     assert.equal(result.code, 503);
     assert.equal(result.body.code, code);

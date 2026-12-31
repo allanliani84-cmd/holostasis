@@ -1,8 +1,7 @@
 // Shared by the website's forms. Vercel does not publish files in api/ whose names start with an underscore.
-const { createHash } = require('node:crypto');
 
-// Resend's shared test sender needs no domain setup, but it only delivers to the address that owns the Resend account.
-const from = 'Holostasis website <onboarding@resend.dev>';
+// The sending address belongs to the website's own domain, set up in Cloudflare under Email Sending. Replies go to the customer.
+const from = { email:'website@holostasis.co.uk', name:'Holostasis website' };
 const to = 'hello@holostasis.co.uk';
 const emailPattern = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
 const isEmail = value => typeof value === 'string' && value.length <= 200 && emailPattern.test(value);
@@ -21,33 +20,21 @@ function limiter(most) {
   };
 }
 
-// Emails Holostasis. Returns null once Resend has accepted the message, or { code, status } saying why it did not.
-async function send({ subject, text, replyTo }) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return { code:'NOT-CONFIGURED' };
-  const body = JSON.stringify({ from, to:[to], ...(isEmail(replyTo) ? { reply_to:replyTo } : {}), subject, text });
+// Emails Holostasis through Cloudflare. cloudflare/worker.js supplies `deliver`; other hosts have none, so nothing is sent there.
+// Returns null once Cloudflare has accepted the message, or { code } saying why it did not.
+async function send(deliver, { subject, text, replyTo }) {
+  if (!deliver) return { code:'NOT-CONFIGURED' };
+  let timer;
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        'User-Agent': 'website-enquiry/1.0',
-        // The same message always has the same key, so sending it again within 24 hours cannot deliver it twice.
-        'Idempotency-Key': 'enquiry-' + createHash('sha256').update(body).digest('hex'),
-      },
-      body,
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) {
-      return { status:response.status, code:[401,403].includes(response.status) ? 'ACCESS-REFUSED' : response.status===429 ? 'LIMIT-REACHED' : 'SERVICE-ERROR' };
-    }
-    // Only confirm once the email service has accepted the message and given it a reference.
-    const result = await response.json();
-    return result?.id ? null : { code:'UNEXPECTED-REPLY', status:response.status };
+    const result = await Promise.race([
+      deliver({ from, to, ...(isEmail(replyTo) ? { replyTo } : {}), subject, text }),
+      new Promise((resolve, reject) => { timer = setTimeout(reject, 10000, { code:'TIMEOUT' }); }),
+    ]);
+    return result?.messageId ? null : { code:'UNEXPECTED-REPLY' };
   } catch (error) {
-    return { code:error?.name==='TimeoutError' ? 'TIMEOUT' : error instanceof SyntaxError ? 'UNEXPECTED-REPLY' : 'UNREACHABLE' };
-  }
+    // Pass on the kind of failure only: the message could hold a customer's details.
+    return { code:/^[A-Z_]{1,60}$/.test(error?.code) ? error.code : 'SERVICE-ERROR' };
+  } finally { clearTimeout(timer); }
 }
 
 module.exports = { isEmail, limiter, send };

@@ -41,10 +41,10 @@ module.exports = async function handler(req, res) {
     if (value) lines.push(label+': '+value);
   }
 
-  if (process.env.RESEND_API_KEY && tooMany(req.headers['x-vercel-forwarded-for'] || '')) {
+  if (req.sendEmail && tooMany(req.headers['x-vercel-forwarded-for'] || '')) {
     return fail(429, 'You have sent several enquiries in the last hour.');
   }
-  const problem = await send({
+  const problem = await send(req.sendEmail, {
     subject: project+' enquiry from '+name,
     replyTo: email,
     text: [
