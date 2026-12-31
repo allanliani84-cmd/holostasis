@@ -14,4 +14,6 @@ The Worker needs the same secrets as Vercel, added under Settings, Runtime varia
 
 The domain is registered with GoDaddy and uses Cloudflare nameservers. A Worker route sends `www.holostasis.co.uk/*` to the Worker, and a redirect rule sends holostasis.co.uk to www. Only the `holostasis.co.uk` A record and `www` are proxied (orange). Keep every other DNS record as DNS only, because they run the Microsoft 365 email.
 
+Cloudflare adds its Web Analytics script to the pages on this domain. It is not in this repository, and the privacy page describes it. If it is turned off, remove that wording.
+
 To go back to Vercel, set those two records to DNS only.
