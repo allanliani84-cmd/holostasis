@@ -63,6 +63,13 @@
    openReview.textContent=form.hidden?'Leave a review':'Close review form';
    if(!form.hidden)document.querySelector('#review-form-title').focus();
  });
+ // "Leave a review" in My Bookings opens the form with the right service chosen.
+ const reviewed=new URLSearchParams(location.search).get('review');
+ if(openReview&&reviewed!==null){
+   history.replaceState(history.state,'',location.pathname+location.hash);
+   if([...form.elements.service.options].some(option=>option.value===reviewed))form.elements.service.value=reviewed;
+   openReview.click();
+ }
 
  const ratingText=document.querySelector('#rating-text');
  function showRating(){

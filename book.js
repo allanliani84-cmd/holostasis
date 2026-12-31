@@ -4,6 +4,7 @@
   const endpoint = '/api/booking-calendar';
   const $ = selector => document.querySelector(selector);
   const { node, read, breakdown, create, vehicleLabel } = window.HolostasisBooking;
+  const tools = window.HolostasisBookingTools;
   const message = $('#booking-status');
   const list = $('#available-times');
   const details = $('#booking-details');
@@ -87,6 +88,26 @@
     $('#booking-identity').textContent = customer ? 'Booking as '+customer.name+'.' : '';
   }
 
+  // Saves signed-in customers typing their phone number and address again.
+  let filled = false;
+  async function fillFromLastBooking() {
+    if (!customer || filled) return;
+    filled = true;
+    const { phone, location:place } = form.elements;
+    if (phone.value || place.value) return;
+    try {
+      const response = await fetch('/api/customer-account', { cache:'no-store' });
+      const data = response.ok ? await response.json() : null;
+      // The owner's list holds other people's bookings.
+      if (!data || data.customer?.isAdmin || phone.value || place.value) return;
+      const last = tools.lastDetails(data.bookings,postcode);
+      if (last.phone) phone.value = last.phone;
+      if (last.location) place.value = last.location;
+      $('#booking-filled').hidden = !(last.phone || last.location);
+      saveDraft();
+    } catch { /* The customer can type them instead. */ }
+  }
+
   const label = slot => formatDay.format(new Date(slot.day + 'T12:00:00Z')) + ' · ' + slot.time + '–' + slot.end_time;
   const same = (left, right) => left?.id === right?.id && left?.day === right?.day && left?.time === right?.time;
 
@@ -107,6 +128,7 @@
     resume.addEventListener('click',openDetails);
     updateSummary(step === 'time' ? choice : { quote:null },held && resume);
     if (step === 'details') {
+      fillFromLastBooking();
       $('#final-when').textContent = [label(held),postcode,quote && vehicleLabel(choice)].filter(Boolean).join(' · ');
       $('#final-lines').replaceChildren(...(quote ? [breakdown(quote)] : [node('p',held.service)]));
     }
@@ -368,6 +390,7 @@
     event.preventDefault();
     if (!held) return;
     const slot = held;
+    const usedLocation = form.elements.location.value.trim();
     run(submit, async () => {
       try {
         await request({
@@ -390,6 +413,7 @@
       store(draftKey,null);
       stale = true;
       $('#booking-confirmation').textContent = slot.service + ' · ' + label(slot);
+      $('#booking-calendar').replaceChildren(tools.calendarMenu({ ...slot, location:usedLocation }));
       $('#booking-account-link').hidden = !customer;
       message.textContent = '';
       history.replaceState(null,'');
