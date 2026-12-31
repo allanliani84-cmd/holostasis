@@ -2080,3 +2080,12 @@ main#home { width: 100%; }
   .wheel-gallery .gallery-item img { position: static; width: 100%; height: auto; }
   .service-shortcuts .project-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+/* On phones, show the whole service photo above its name, like the cards on the homepage. */
+@media (max-width: 760px) {
+  .service-shortcuts .project-card { height: auto; grid-template: auto / minmax(0,1fr); }
+  .service-shortcuts .project-card img { grid-area: auto; height: auto; aspect-ratio: 16/9; }
+  .service-shortcuts .project-card :is(span,strong) { grid-area: auto; padding-inline: 14px; }
+  .service-shortcuts .project-card span { padding-top: 14px; }
+  .service-shortcuts .project-card strong { padding-bottom: 16px; font-size: 1.25rem; }
+}

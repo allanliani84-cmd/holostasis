@@ -145,3 +145,9 @@
   .about p:last-child { grid-column: 1/-1; margin: 0; }
   .home-contact .button { width: 100%; }
 }
+
+/* On phones, each featured photo keeps its own shape, so none of it is cut off. */
+@media (max-width: 760px) {
+  .carousel-slide, .carousel-slide.portrait-slide { flex: 0 0 auto; height: min(50vw,300px); }
+  .carousel-slide img { width: auto; max-width: none; }
+}
