@@ -1,1 +1,6 @@
 tests
+cloudflare
+wrangler.jsonc
+.assetsignore
+_redirects
+_headers

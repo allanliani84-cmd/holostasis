@@ -53,8 +53,10 @@ module.exports = async function handler(req, res) {
       },
       body,
       signal:AbortSignal.timeout(12000),
-      redirect:'error',
+      // Refuse redirects below: Cloudflare does not support redirect:'error'.
+      redirect:'manual',
     });
+    if (upstream.status >= 300 && upstream.status < 400) throw Error();
     if (!upstream.headers.get('content-type')?.includes('application/json')) throw Error();
     return res.status(upstream.status).json(await upstream.json());
   } catch {
