@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="styles.css?v=wheel1" />
   <link rel="stylesheet" href="automotive.css?v=phone3"><link rel="icon" href="favicon.ico?v=phone3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=phone3"><link rel="apple-touch-icon" sizes="180x180" href="assets/logo-icon-180.png"><link rel="stylesheet" href="brand-intro.css?v=rain2"><script src="brand-intro.js?v=rain2"></script><script src="account-nav.js?v=profile1" defer></script><link rel="stylesheet" href="site-controls.css?v=1"><link rel="stylesheet" href="photo-viewer.css?v=3">  
   <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="editing.css?v=1">
   <script defer src="theme.js?v=1"></script>
 </head>
   <body><div class="brand-intro" aria-hidden="true"></div>
@@ -71,7 +72,52 @@
         </div>
       </section>
 
-      <section id="editing-enquiry" class="auto-section is-visible"><p class="eyebrow">Remote Editing</p><h2>What would you like to create?</h2><p>You provide the photos or footage; I take care of the edit from home. Tell me about your files and the result you want.</p><div class="auto-grid"><form id="editing-form" class="contact-form auto-panel glass"><div class="form-grid"><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label><label>Editing service<select name="service" required><option value="">Choose a service</option><option>Photo editing / retouching</option><option>Video editing</option><option>Photo and video editing</option><option>Thumbnail / poster / social layout</option></select></label><label>Number of photos (if applicable)<input name="photos" type="number" min="0" max="10000" step="1"></label><label>Raw footage length (minutes)<input name="footage" type="number" min="0" max="10000" step="0.5"></label><label>Desired final video length<input name="finalLength" maxlength="80" placeholder="e.g. 30-second reel or 3-minute film"></label><label>Platform / format<input name="format" required maxlength="150" placeholder="e.g. Instagram Reel, 9:16, YouTube 16:9"></label><label>Preferred deadline<input name="deadline" type="date"></label><label>Budget (optional)<input name="budget" maxlength="80" placeholder="e.g. £50–£100 / please advise"></label><label>Source files link<input name="files" type="url" maxlength="1000" placeholder="https://drive.google.com/…"></label><label class="form-wide">What changes do you need?<textarea name="brief" rows="6" required minlength="10" maxlength="2500" placeholder="Colour grading, retouching, cuts, captions, audio, transitions, layouts and your preferred style"></textarea></label><label class="form-wide">References or inspiration<textarea name="references" rows="3" maxlength="1200" placeholder="Links to examples and any brand guidelines"></textarea></label></div><label class="auto-check"><input type="checkbox" name="rights" required>I own the content or have permission for it to be edited.</label><p class="small">Share a Drive, Dropbox or WeTransfer link. No files are uploaded through this form. Your enquiry opens in your email app; review it and press Send.</p><div class="form-actions"><button type="submit" class="button primary">Email Editing Enquiry</button><button type="button" id="editing-download" class="button ghost">Download Summary</button></div><p id="editing-status" class="form-status" role="status"></p></form><aside class="auto-panel auto-estimate glass"><p class="eyebrow">Your Editing Quote</p><h3>Made for your brief</h3><p>Editing is quoted after I review your source files, the work required and your deadline.</p><p class="notice">Remote service — no travel charge. Photography and filming packages do not apply to supplied-content editing.</p><p class="small">I will confirm the price, deliverables, revisions and turnaround before work begins. Submitting this form does not confirm a booking.</p></aside></div></section>    <section class="project-more glass service-shortcuts is-visible" aria-label="Other services"><div class="section-heading"><p class="eyebrow">More Services</p><h2>Explore More Services</h2></div><div class="project-grid"><a class="project-card" href="automotive.html" data-tilt><img src="assets/detailing-thumbnail.jpg" alt="Lamborghini badge on polished blue paintwork" loading="lazy"><span>Detailing</span><strong>Auto Clean</strong></a>
+      <section id="editing-enquiry" class="auto-section is-visible"><p class="eyebrow">Remote Editing</p><h2>What would you like to create?</h2><p>You provide the photos or footage; I take care of the edit from home. Your files do not need to be ready yet.</p><div class="auto-grid">
+        <div class="auto-panel glass enquiry-panel">
+        <form id="editing-form" class="contact-form">
+          <fieldset class="work-choice">
+            <legend>Choose the type of work</legend>
+            <label class="work-card"><input type="radio" name="work" value="photo" required><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="3"/><circle cx="11" cy="13" r="2.2"/><path d="m5 23 7-6 4 3 5-6 7 7"/></svg><strong>Photo editing</strong><small>Retouching, colour and clean-up</small></label>
+            <label class="work-card"><input type="radio" name="work" value="video" required><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="m14 12 6 4-6 4z"/></svg><strong>Video editing</strong><small>Reels, films and cut-downs</small></label>
+            <label class="work-card"><input type="radio" name="work" value="social" required><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="10" height="14" rx="2"/><rect x="18" y="4" width="10" height="8" rx="2"/><rect x="18" y="16" width="10" height="12" rx="2"/><rect x="4" y="22" width="10" height="6" rx="2"/></svg><strong>Social media content</strong><small>Posts, thumbnails and posters</small></label>
+            <label class="work-card"><input type="radio" name="work" value="custom" required><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v22M5 16h22M9 9l14 14M23 9 9 23"/></svg><strong>Custom project</strong><small>Something else, or a mix</small></label>
+          </fieldset>
+          <noscript><p>This form needs JavaScript. Please email <a href="mailto:hello@holostasis.co.uk">hello@holostasis.co.uk</a> instead.</p></noscript>
+          <div id="enquiry-fields" class="enquiry-fields" hidden>
+            <div class="form-grid">
+              <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
+              <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" autocapitalize="none"></label>
+              <label class="form-wide">What do you need?<textarea name="brief" rows="5" required minlength="10" maxlength="2500" placeholder="A sentence or two is enough to start"></textarea></label>
+            </div>
+            <div class="form-grid">
+              <label data-for="photo">Number of photos (optional)<input name="photos" inputmode="numeric" pattern="[1-9][0-9]{0,4}" maxlength="5" title="A whole number, such as 12"></label>
+              <label data-for="video">Raw footage in minutes (optional)<input name="footage" inputmode="decimal" pattern="[0-9]{1,5}([.][0-9])?" maxlength="7" title="A number, such as 20 or 7.5"></label>
+              <label data-for="video">Finished video length (optional)<input name="finalLength" maxlength="80" placeholder="e.g. 30-second reel"></label>
+              <label data-for="social">Which pieces? (optional)<input name="pieces" maxlength="150" placeholder="e.g. 3 posts and a thumbnail"></label>
+              <label data-for="photo video social">Platform or format (optional)<input name="format" maxlength="150" placeholder="e.g. Instagram, 9:16"></label>
+            </div>
+            <details class="enquiry-more">
+              <summary>Add files, deadline or budget (optional)</summary>
+              <div class="form-grid">
+                <label class="form-wide">Link to your files<input name="files" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="1000" placeholder="Drive, Dropbox or WeTransfer link"></label>
+                <label id="enquiry-rights" class="auto-check form-wide" hidden><input type="checkbox" name="rights" value="yes" required disabled><span>I own the content or have permission for it to be edited.</span></label>
+                <label>Preferred deadline<input name="deadline" type="date"></label>
+                <label>Budget<input name="budget" maxlength="80" placeholder="e.g. £50–£100"></label>
+                <label class="form-wide">References or inspiration<textarea name="references" rows="3" maxlength="1200" placeholder="Links to examples or brand guidelines"></textarea></label>
+              </div>
+            </details>
+            <label class="enquiry-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            <div class="form-actions"><button type="submit" class="button primary">Send enquiry</button><a class="enquiry-email" href="mailto:hello@holostasis.co.uk?subject=Editing%20enquiry">Or email me instead</a></div>
+            <p class="small">I use your details to reply to this enquiry. See the <a href="privacy.html">Privacy Notice</a>.</p>
+          </div>
+          <div id="editing-status" class="form-status" role="alert"></div>
+        </form>
+        <div id="enquiry-sent" hidden>
+          <h3 tabindex="-1">Enquiry sent</h3>
+          <p id="enquiry-sent-to"></p>
+          <button type="button" id="enquiry-again" class="button ghost">Send another enquiry</button>
+        </div>
+        </div><aside class="auto-panel auto-estimate glass"><p class="eyebrow">Your Editing Quote</p><h3>Made for your brief</h3><p>Editing is quoted after I review your source files, the work required and your deadline.</p><p class="notice">Remote service — no travel charge. Photography and filming packages do not apply to supplied-content editing.</p><p class="small">I will confirm the price, deliverables, revisions and turnaround before work begins. Submitting this form does not confirm a booking.</p></aside></div></section>    <section class="project-more glass service-shortcuts is-visible" aria-label="Other services"><div class="section-heading"><p class="eyebrow">More Services</p><h2>Explore More Services</h2></div><div class="project-grid"><a class="project-card" href="automotive.html" data-tilt><img src="assets/detailing-thumbnail.jpg" alt="Lamborghini badge on polished blue paintwork" loading="lazy"><span>Detailing</span><strong>Auto Clean</strong></a>
 <a class="project-card" href="wheel-wonders.html" data-tilt><img src="assets/project-4-wheel-wonders.webp" alt="Automotive photography by Holostasis" loading="lazy"><span>Car &amp; Bike Photography</span><strong>Wheel Wonders</strong></a>
 </div></section>
 </main>
@@ -82,7 +128,7 @@
     </footer>
 
     <script src="script.js?v=backfix1"></script>
-  <script src="editing.js?v=phone3"></script>    <dialog id="photo-viewer" class="photo-viewer" aria-label="Photo viewer">
+  <script src="editing.js?v=send1"></script>    <dialog id="photo-viewer" class="photo-viewer" aria-label="Photo viewer">
       <div class="photo-viewer-toolbar">
         <p id="photo-viewer-count" aria-live="polite"></p>
         <button type="button" id="photo-viewer-close" autofocus>Close</button>
