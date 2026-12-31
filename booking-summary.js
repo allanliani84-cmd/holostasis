@@ -157,6 +157,19 @@
       const open = aside.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded',String(open));
     });
+    // Phones: the bar leaves the screen to the field and keyboard while typing. It comes back a moment after,
+    // so it can never slide under a finger that is already pressing something else.
+    const textField = 'input:not([type="radio"],[type="checkbox"]),textarea,select';
+    let typing;
+    aside.parentElement.addEventListener('focusin',event => {
+      clearTimeout(typing);
+      if (event.target.matches(textField)) aside.classList.add('is-typing');
+      else typing = setTimeout(() => aside.classList.remove('is-typing'),400);
+    });
+    aside.parentElement.addEventListener('focusout',() => {
+      clearTimeout(typing);
+      typing = setTimeout(() => aside.classList.remove('is-typing'),400);
+    });
     head.append(name,detail,total);
     aside.append(body,head,toggle,actions);
     aside.after(live);
