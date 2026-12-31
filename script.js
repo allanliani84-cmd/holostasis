@@ -227,6 +227,8 @@ tiltItems.forEach((item) => {
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
 
+    item.style.setProperty("--glow-x", `${(x + 0.5) * 100}%`);
+    item.style.setProperty("--glow-y", `${(y + 0.5) * 100}%`);
     item.style.transform = `perspective(900px) rotateX(${y * -4}deg) rotateY(${x * 5}deg) translateY(-3px)`;
   });
 

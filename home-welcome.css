@@ -1,16 +1,145 @@
+.hero .welcome-copy {
+  position: relative;
+  z-index: 1;
+  width: min(1180px,calc(100% - 40px));
+  max-width: none;
+  margin-inline: auto;
+}
+.hero .bio-actions .button,
+.home-contact .button,
+.work-heading .button { min-height: 44px; }
 .welcome-copy p.brand-slogan {
   max-width: none;
-  margin: 1.25rem 0 1.5rem;
+  margin: 1.5rem 0;
   color: var(--text);
   font-family: var(--display);
-  font-size: clamp(3.5rem,6.3vw,6rem);
+  font-size: clamp(3.6rem,9.6vw,8rem);
   font-weight: 400;
   line-height: .98;
   letter-spacing: -.035em;
-  text-wrap: balance;
 }
-.brand-slogan span { display: block; }
 .brand-slogan span:last-child { color: var(--steel); }
+@media (max-width: 899px) { .brand-slogan span { display: block; } }
 @media (max-width: 760px) {
-  .welcome-copy p.brand-slogan { font-size: clamp(3.1rem,12vw,5rem); }
+  .hero .welcome-copy { width: calc(100% - 24px); }
+  .welcome-copy p.brand-slogan { font-size: clamp(3.3rem,17.5vw,7rem); }
+}
+#home > section[id] { scroll-margin-top: 20px; }
+
+/* Service cards: the service leads and the brand name sits above it. */
+#projects .service-card p { position: relative; z-index: 2; margin: 0; padding-inline: clamp(14px,1.1vw,26px); }
+#projects .service-card strong { padding-bottom: 8px; font-size: clamp(1.35rem,1.8vw,2.2rem); }
+.service-text { color: #e0e4e1; font-size: .92rem; line-height: 1.5; }
+.service-action {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #b9cce5;
+  font: 700 .76rem/1.4 var(--mono);
+  text-transform: uppercase;
+}
+.service-action svg { width: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; transition: translate 200ms ease; }
+#projects .service-card .service-action { padding-block: 12px clamp(16px,1.4vw,26px); }
+#projects .service-card { transition: border-color 200ms ease,box-shadow 200ms ease,transform 300ms ease,scale 150ms ease; }
+#projects .service-card:active { scale: .985; border-color: var(--steel); }
+#projects .service-card:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; }
+.service-card:is(:focus-visible,:active) .service-action svg { translate: 5px 0; }
+@media (min-width: 761px) {
+  #projects .service-card { aspect-ratio: auto; min-height: clamp(300px,27vw,440px); }
+  #projects .service-card::after { background: linear-gradient(transparent 22%,#0008 52%,#000d); }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  #projects .service-card:last-child { grid-column: 1/-1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover .service-action svg { translate: 5px 0; }
+  /* Reflected light follows the pointer; script.js sets the position. */
+  .service-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle 240px at var(--glow-x,50%) var(--glow-y,0%),#f5f2ed2e,transparent);
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+  .service-card:hover::before { opacity: 1; }
+}
+@media (max-width: 760px) {
+  #projects .service-card { height: auto; grid-template: auto auto auto auto / 104px minmax(0,1fr); }
+  #projects .service-card img { grid-row: 1/5; position: absolute; width: 104px; }
+  #projects .service-card span { padding-top: 14px; }
+  #projects .service-card strong { padding-bottom: 6px; font-size: 1.25rem; }
+  #projects .service-card p { grid-column: 2; padding-inline: 12px; }
+  .service-text { color: var(--muted); font-size: .88rem; }
+  .service-action { color: var(--steel); }
+  #projects .service-card .service-action { padding-block: 8px 14px; }
+}
+
+.featured-work { margin-bottom: 80px; }
+.featured-work .creator-carousel { width: 100%; }
+.work-heading,
+.home-panel { width: min(1180px,calc(100% - 40px)); margin-inline: auto; }
+.work-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 24px; }
+.work-heading h2,
+.home-panel h2 { font-size: clamp(1.8rem,3vw,3rem); line-height: 1.1; }
+
+.home-panel { margin-bottom: 80px; padding: clamp(20px,3vw,40px); }
+.home-panel p { color: var(--muted); line-height: 1.65; }
+.home-panel .eyebrow { color: var(--steel); }
+.home-panel p a { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
+.about { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: clamp(20px,4vw,48px); align-items: center; }
+.about img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 9px; }
+.about p:last-child { max-width: 34rem; margin: 1rem 0 0; }
+
+.faq-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 40px; margin-top: 28px; }
+.faq-groups h3 { font-size: 1.4rem; }
+.faq-groups details { border-bottom: 1px solid var(--line); }
+.faq-groups summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  touch-action: manipulation;
+}
+.faq-groups summary::-webkit-details-marker { display: none; }
+.faq-groups summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 6px 0 0;
+  border: solid var(--steel);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate 200ms ease;
+}
+.faq-groups details[open] summary::after { rotate: 225deg; margin-top: 4px; }
+.faq-groups summary:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 4px; }
+.faq-groups details p { margin: 0; padding: 0 1.5rem 18px 0; }
+.faq-groups details[open] p { animation: faq-in 200ms ease; }
+@keyframes faq-in { from { opacity: 0; translate: 0 -4px; } }
+
+.home-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.home-contact p:last-child { margin: .75rem 0 0; }
+@media (max-width: 760px) {
+  .work-heading,
+  .home-panel,
+  #reviews { width: calc(100% - 24px); }
+  .featured-work,
+  .home-panel,
+  #reviews { margin-bottom: 40px; }
+  .faq-groups { grid-template-columns: minmax(0,1fr); gap: 32px; }
+  .about { grid-template-columns: 96px minmax(0,1fr); align-items: start; }
+  .about div { display: contents; }
+  .about .eyebrow { align-self: end; }
+  .about img { grid-row: 1/3; }
+  .about p:last-child { grid-column: 1/-1; margin: 0; }
+  .home-contact .button { width: 100%; }
 }
